@@ -381,20 +381,21 @@
   // number = ลำดับรอบ ใช้เลือกตำแหน่งในคลัง, seed = รหัสรอบ
   function buildRound(seed, number) {
     const r = makeRng("kp-quest-" + seed);
-    const qs = [
-      r.next() < 0.7 ? seriesQ(r) : operatorQ(r),
-      bankQ("thai", number * 2, r),
-      wordQ(r),
-      bankQ("english", number * 2, r),
-      bankQ("law", number * 2, r),
-      r.next() < 0.65 ? compareQ(r) : tableQ(r),
-      bankQ("thai", number * 2 + 1, r),
-      logicQ(r),
-      bankQ("english", number * 2 + 1, r),
-      bankQ("law", number * 2 + 1, r)
+    // หมุนแนวเลขตามลำดับรอบ เพื่อให้เจอครบทุกแนวภายในไม่กี่วัน
+    const math = [
+      () => (r.next() < 0.7 ? seriesQ(r) : operatorQ(r)),
+      () => wordQ(r),
+      () => (r.next() < 0.65 ? compareQ(r) : tableQ(r))
     ];
-    return qs;
+    const kind = number % 3;
+    return [
+      math[kind](),
+      bankQ("thai", number, r),
+      Math.floor(number / 3) % 2 === kind % 2 ? logicQ(r) : math[(kind + 1) % 3](),
+      bankQ("english", number, r),
+      bankQ("law", number, r)
+    ];
   }
 
-  Object.assign(KP, { SLOTS, roundAt, roundFromId, buildRound, makeRng });
+  Object.assign(KP, { ROUND_SIZE: 5, SLOTS, roundAt, roundFromId, buildRound, makeRng });
 })();

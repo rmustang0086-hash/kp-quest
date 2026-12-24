@@ -13,7 +13,7 @@
     bad_login: "ชื่อหรือ PIN ไม่ถูกต้อง", locked: "ใส่ PIN ผิดหลายครั้ง ลองใหม่ในอีก 10 นาที",
     network: "ต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง", server: "ฐานข้อมูลยังไม่พร้อม ลองใหม่อีกครั้ง",
     no_coins: "เหรียญยังไม่พอ", already_played: "รอบนี้ส่งคะแนนไปแล้ว", round_closed: "รอบนี้ปิดแล้ว รอเล่นรอบถัดไป",
-    no_player: "กรุณาเข้าสู่ระบบอีกครั้ง"
+    no_player: "กรุณาเข้าสู่ระบบอีกครั้ง", bad_answers: "เกมมีเวอร์ชันใหม่ กรุณารีเฟรชหน้าเว็บ"
   };
   const message = (r) => ERRORS[r.error] || "เกิดข้อผิดพลาด ลองใหม่อีกครั้ง";
 
@@ -80,7 +80,7 @@
         <div class="round-head"><h2>${now.slot.name}</h2><p>${done !== undefined ? "รอบใหม่ใน" : "ปิดรอบใน"} <b id="clock">${clock(now.endsAt - Date.now())}</b></p></div>
         ${done !== undefined
           ? `<p class="scored">ได้ <b>${num(done)}</b> คะแนน</p><button class="btn mint" data-do="practice">ฝึกต่อแบบไม่เก็บคะแนน</button>`
-          : `<button class="btn pink big" data-do="play">${resume ? `เล่นต่อข้อ ${run.correct.length + 1}` : "ลุยข้อสอบ 10 ข้อ"}</button>`}
+          : `<button class="btn pink big" data-do="play">${resume ? `เล่นต่อข้อ ${run.correct.length + 1}` : `ลุยข้อสอบ ${KP.ROUND_SIZE} ข้อ`}</button>`}
       </section>
       <section class="panel">
         <h3>ภารกิจวันนี้ <small>${count}/3 รอบ</small></h3>
@@ -142,9 +142,9 @@
     const now = KP.roundAt(Date.now());
     if (me.played[now.id] !== undefined) return go("home");
     const saved = store.get(runKey(), null);
-    const run = saved && saved.round === now.id ? saved : { round: now.id, correct: [], ms: [] };
+    const run = saved && saved.round === now.id && saved.correct.length <= KP.ROUND_SIZE ? saved : { round: now.id, correct: [], ms: [] };
     quiz = { ...run, practice: false, slot: now.slot.key, questions: KP.buildRound(now.id, now.number), picked: null, startedAt: Date.now() };
-    if (run.correct.length === 10) return finish();
+    if (run.correct.length === KP.ROUND_SIZE) return finish();
     go("quiz");
   }
   function startPractice() {
@@ -171,12 +171,12 @@
     const wide = q.choices.some((c) => c.length > 13);
     return `<main class="quiz">
       <header class="quiz-top"><button class="leave" data-do="leave" aria-label="พักแล้วกลับหน้าหลัก">‹</button>
-        <div class="steps" role="img" aria-label="ข้อ ${i + 1} จาก 10">${quiz.questions.map((_, k) => `<i class="${k < quiz.correct.length ? (quiz.correct[k] ? "ok" : "no") : k === i ? "now" : ""}"></i>`).join("")}</div>
+        <div class="steps" role="img" aria-label="ข้อ ${i + 1} จาก ${KP.ROUND_SIZE}">${quiz.questions.map((_, k) => `<i class="${k < quiz.correct.length ? (quiz.correct[k] ? "ok" : "no") : k === i ? "now" : ""}"></i>`).join("")}</div>
         <b class="points">${num(total(points))}</b></header>
       <section class="arena ${answered ? (right ? "win" : "lose") : ""}">
-        <div class="hp"><span>ลุงข้อสอบ</span><div><i style="width:${100 - hits * 10}%"></i></div></div>
+        <div class="hp"><span>ลุงข้อสอบ</span><div><i style="width:${100 - (hits * 100) / KP.ROUND_SIZE}%"></i></div></div>
         <div class="hero">${KP.avatar({ ...me.outfit, pet: "p_none" }, "body", answered ? (right ? "joy" : "sad") : "happy")}</div>
-        <div class="boss">${KP.monster(quiz.slot, right || hits === 10)}</div>
+        <div class="boss">${KP.monster(quiz.slot, right || hits === KP.ROUND_SIZE)}</div>
         ${right ? `<strong class="pop">+${points[i]}${streak > 1 ? `<small>คอมโบ ×${streak}</small>` : ""}</strong>` : ""}
       </section>
       <div class="speed" aria-hidden="true"><i id="speed" style="width:${answered ? 0 : 100}%"></i></div>
@@ -192,7 +192,7 @@
         return `<button class="${cls}" data-pick="${k}" ${answered ? "disabled" : ""}><b>${"กขคง"[k]}</b><span>${esc(c)}</span>${note}</button>`;
       }).join("")}</div>
       ${answered ? `<section class="panel explain" id="explain" tabindex="-1"><h3>${right ? "ถูกต้อง!" : `ยังไม่ใช่ ตอบข้อ ${"กขคง"[q.answer]}`}</h3><p>${esc(q.explain)}</p>
-        <button class="btn pink big" data-do="next">${i === 9 ? "ดูผลคะแนน" : "ข้อต่อไป"}</button></section>` : ""}
+        <button class="btn pink big" data-do="next">${i === KP.ROUND_SIZE - 1 ? "ดูผลคะแนน" : "ข้อต่อไป"}</button></section>` : ""}
     </main>`;
   }
   function pick(k) {
@@ -208,7 +208,7 @@
     box.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   function next() {
-    if (quiz.correct.length === 10) return finish();
+    if (quiz.correct.length === KP.ROUND_SIZE) return finish();
     quiz.picked = null;
     quiz.startedAt = Date.now();
     render();
@@ -250,12 +250,13 @@
   }
   function viewResult() {
     const hits = result.correct.filter(Boolean).length;
-    const title = hits === 10 ? "เพอร์เฟกต์!" : hits >= 6 ? "ผ่านเกณฑ์ 60%" : "เกือบแล้ว สู้ต่อ!";
+    const passed = hits >= KP.ROUND_SIZE * 0.6;
+    const title = hits === KP.ROUND_SIZE ? "เพอร์เฟกต์!" : passed ? "ผ่านเกณฑ์ 60%" : "เกือบแล้ว สู้ต่อ!";
     const waiting = store.get(pendingKey(), null);
-    return `<main class="result"><section class="stage">${KP.avatar(me.outfit, "full", hits >= 6 ? "joy" : "sad")}</section>
+    return `<main class="result"><section class="stage">${KP.avatar(me.outfit, "full", passed ? "joy" : "sad")}</section>
       <section class="panel"><h1>${title}</h1>
         <p class="big-score">${num(result.score)}<small>คะแนน</small></p>
-        <p>ตอบถูก ${hits} จาก 10 ข้อ</p>
+        <p>ตอบถูก ${hits} จาก ${KP.ROUND_SIZE} ข้อ</p>
         ${result.practice ? '<p class="hint">รอบฝึก ไม่นับอันดับและไม่ได้เหรียญ</p>'
           : result.state === "saved" ? `<p class="gain">${coin} +${num(result.score)} เหรียญ${result.bonus ? ` และโบนัสครบ 3 รอบ +${num(result.bonus)}` : ""}</p>`
           : result.state === "sending" ? '<p class="hint">กำลังส่งคะแนน…</p>'
