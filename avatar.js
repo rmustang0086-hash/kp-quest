@@ -1,0 +1,148 @@
+// ตัวละครและของแต่งตัว วาดด้วย SVG ทั้งหมด
+(function () {
+  const KP = window.KP;
+  const INK = "#4a3560", SKIN = "#ffe2cf";
+  const L = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  const path = (d, fill, extra = "") => `<path d="${d}" fill="${fill}" ${L} ${extra}/>`;
+  const line = (d, color = INK, w = 3) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const circ = (x, y, r, fill, stroke = true) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${stroke ? L : ""}/>`;
+  const oval = (x, y, rx, ry, fill, stroke = true) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${stroke ? L : ""}/>`;
+  const box = (x, y, w, h, fill, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
+  const star = (x, y, s, fill) => `<path d="M${x} ${y - s}L${x + s * 0.28} ${y - s * 0.28}L${x + s} ${y}L${x + s * 0.28} ${y + s * 0.28}L${x} ${y + s}L${x - s * 0.28} ${y + s * 0.28}L${x - s} ${y}L${x - s * 0.28} ${y - s * 0.28}Z" fill="${fill}"/>`;
+
+  // [รหัส, ช่อง, ชื่อ, ราคา] ราคาต้องตรงกับ database/setup.sql
+  const ITEMS = [
+    ["h_short", "hair", "ผมสั้น", 0], ["h_bob", "hair", "ผมบ๊อบ", 0], ["h_twin", "hair", "มัดแกละ", 1500],
+    ["h_bun", "hair", "ดังโงะคู่", 1800], ["h_curly", "hair", "ผมหยิก", 2200], ["h_spiky", "hair", "ผมตั้ง", 2200], ["h_long", "hair", "ผมยาว", 2600],
+    ["c_tee", "cloth", "เสื้อยืด", 0], ["c_hoodie", "cloth", "ฮู้ดดี้", 1200], ["c_school", "cloth", "ชุดนักเรียน", 1800], ["c_rain", "cloth", "เสื้อกันฝน", 2000],
+    ["c_suit", "cloth", "สูทวันสัมภาษณ์", 3000], ["c_hanbok", "cloth", "ฮันบก", 5000], ["c_wizard", "cloth", "ชุดจอมเวท", 6500], ["c_khaki", "cloth", "ชุดสีกากี", 9000],
+    ["t_none", "hat", "ไม่ใส่", 0], ["t_ribbon", "hat", "โบ", 800], ["t_beanie", "hat", "หมวกไหมพรม", 1000], ["t_beret", "hat", "เบเรต์", 1200],
+    ["t_cat", "hat", "หูแมว", 1800], ["t_grad", "hat", "หมวกบัณฑิต", 3500], ["t_gat", "hat", "หมวกคัท", 4500], ["t_crown", "hat", "มงกุฎ", 10000],
+    ["p_none", "pet", "ไม่มี", 0], ["p_chick", "pet", "ลูกเจี๊ยบ", 2000], ["p_slime", "pet", "สไลม์", 2500], ["p_cat", "pet", "แมวส้ม", 3000],
+    ["p_shiba", "pet", "ชิบะ", 4000], ["p_tiger", "pet", "เสือน้อย", 8000], ["p_dragon", "pet", "มังกรน้อย", 12000],
+    ["b_sky", "bg", "ท้องฟ้า", 0], ["b_class", "bg", "ห้องเรียน", 1500], ["b_sakura", "bg", "ซากุระ", 2500], ["b_city", "bg", "เมืองกลางคืน", 3500],
+    ["b_palace", "bg", "พระราชวัง", 6000], ["b_space", "bg", "อวกาศ", 8000]
+  ].map(([id, slot, name, price]) => ({ id, slot, name, price }));
+  const START_OUTFIT = { hair: "h_short", cloth: "c_tee", hat: "t_none", pet: "p_none", bg: "b_sky" };
+
+  // ---------- ผม: ชั้นหลังศีรษะ และชั้นหน้าศีรษะ ----------
+  const bangs = "M48 98C38 48 68 28 100 28C132 28 162 48 152 98C148 88 144 80 138 73C129 82 119 80 112 70C103 82 87 83 78 71C70 81 55 84 48 98Z";
+  const shine = (c) => line("M70 50Q82 40 96 39", c, 5);
+  const HAIR = {
+    h_short: ["", path(bangs, "#6b4a3a") + shine("#94705c")],
+    h_bob: [path("M46 78C34 120 40 138 62 138L138 138C160 138 166 120 154 78Z", "#3d3552"), path(bangs, "#3d3552") + shine("#6a5f8a")],
+    h_twin: [oval(34, 118, 17, 36, "#ff8fae") + oval(166, 118, 17, 36, "#ff8fae") + circ(43, 84, 8, "#ffd95a") + circ(157, 84, 8, "#ffd95a"), path(bangs, "#ff8fae") + shine("#ffc7d6")],
+    h_bun: [circ(58, 36, 19, "#8a5a44") + circ(142, 36, 19, "#8a5a44"), path(bangs, "#8a5a44") + shine("#b98469") + line("M50 36Q58 28 66 36", INK, 2) + line("M134 36Q142 28 150 36", INK, 2)],
+    h_curly: [[44, 72, 18, 40, 98, 17, 48, 122, 15, 156, 72, 18, 160, 98, 17, 152, 122, 15].reduce((s, _, i, a) => (i % 3 ? s : s + circ(a[i], a[i + 1], a[i + 2], "#e8863c")), ""),
+      [58, 58, 17, 78, 42, 18, 100, 37, 19, 122, 42, 18, 142, 58, 17].reduce((s, _, i, a) => (i % 3 ? s : s + circ(a[i], a[i + 1], a[i + 2], "#e8863c")), "") + line("M90 34Q100 27 108 34", "#ffc08a", 4)],
+    h_spiky: ["", path("M48 96L36 70L52 66L44 38L68 46L72 18L92 36L108 12L118 36L142 20L138 48L162 44L150 68L166 74L152 96C148 86 144 80 138 73L124 82L112 70L98 83L80 70L66 84Z", "#4c8fe0") + line("M78 46L84 38", "#a3cbff", 5)],
+    h_long: [path("M46 76C30 130 34 172 50 184L150 184C166 172 170 130 154 76Z", "#f5c95c"), path(bangs, "#f5c95c") + shine("#ffeab0")]
+  };
+
+  // ---------- เสื้อผ้า ----------
+  const torso = "M80 131Q100 137 120 131L127 180Q100 188 73 180Z";
+  const arms = (c) => ["M80 141L65 160", "M120 141L135 160"].map((d) => line(d, INK, 19) + line(d, c, 13)).join("") + circ(62, 164, 7, SKIN) + circ(138, 164, 7, SKIN);
+  const legs = (c, shoe) => path("M83 174L83 198L97 198L97 174Z", c) + path("M103 174L103 198L117 198L117 174Z", c) + path("M78 205Q78 195 90 195L98 195L98 205Z", shoe) + path("M122 205Q122 195 110 195L102 195L102 205Z", shoe);
+  const buttons = (c, ys) => ys.map((y) => circ(100, y, 2.4, c, false)).join("");
+  const CLOTH = {
+    c_tee: legs("#5b7fc7", "#fff") + arms("#7be0c3") + path(torso, "#7be0c3") + star(100, 158, 10, "#fff"),
+    c_hoodie: legs("#4a4a68", "#ffd95a") + arms("#ff9bb0") + path(torso, "#ff9bb0") + path("M84 164L116 164L120 178Q100 184 80 178Z", "#ff7a96") + line("M94 136L93 150", "#fff") + line("M106 136L107 150", "#fff"),
+    c_school: legs(SKIN, "#4a3560") + arms("#fff") + path(torso, "#fff") + path("M76 160L66 188Q100 197 134 188L124 160Q100 166 76 160Z", "#3f5fa8") + line("M88 166L83 188", "#2d4580", 2) + line("M112 166L117 188", "#2d4580", 2) + path("M92 137L100 144L108 137L106 152L100 146L94 152Z", "#ff5d73"),
+    c_rain: legs("#6fb7e8", "#ff7a59") + arms("#ffd43b") + path("M79 131Q100 137 121 131L134 187Q100 196 66 187Z", "#ffd43b") + line("M100 137L100 190", INK, 2) + circ(107, 150, 3, INK, false) + circ(107, 166, 3, INK, false),
+    c_suit: legs("#38405f", "#251d33") + arms("#46507a") + path(torso, "#46507a") + path("M88 134L100 160L112 134Q100 138 88 134Z", "#fff") + path("M97 139L103 139L105 157L100 163L95 157Z", "#ff5d73", 'stroke-width="2"'),
+    c_hanbok: arms("#fff0b8") + path("M80 150L56 196Q100 208 144 196L120 150Z", "#f0607f") + line("M84 162L72 196", "#c93d5e", 2) + line("M100 160L100 200", "#c93d5e", 2) + line("M116 162L128 196", "#c93d5e", 2) + path("M80 131Q100 137 120 131L122 156Q100 162 78 156Z", "#fff0b8") + line("M90 134L104 152L112 134", "#5c79d6", 4) + path("M102 150L96 180L104 180L108 152Z", "#5c79d6", 'stroke-width="2"'),
+    c_wizard: arms("#7a5cd0") + path("M79 131Q100 137 121 131L142 198Q100 208 58 198Z", "#7a5cd0") + star(82, 178, 8, "#ffe27a") + star(118, 166, 6, "#ffe27a") + star(110, 190, 5, "#ffe27a") + path("M82 131Q100 146 118 131L114 143Q100 153 86 143Z", "#ffe27a"),
+    c_khaki: legs("#b08a52", "#3b2a20") + arms("#c9a366") + path(torso, "#c9a366") + path("M86 133L100 147L114 133Q100 138 86 133Z", "#dfbd84") + buttons("#ffe27a", [153, 162]) + line("M75 171Q100 178 125 171", "#3b2a20", 6) + box(95, 170, 10, 8, "#ffe27a", 2) + path("M84 152L95 152L95 162L84 162Z", "#d8b577", 'stroke-width="2"') + box(106, 150, 12, 3, "#e5484d") + box(106, 153, 12, 3, "#fff") + box(106, 156, 12, 3, "#3f5fa8") + line("M76 138L87 134", "#ffe27a", 5) + line("M124 138L113 134", "#ffe27a", 5)
+  };
+
+  // ---------- หมวก ----------
+  const HAT = {
+    t_none: "",
+    t_ribbon: path("M138 44L118 30L118 58Z", "#ff5d73") + path("M138 44L158 30L158 58Z", "#ff5d73") + circ(138, 44, 6, "#ffd95a"),
+    t_beanie: path("M50 62C50 18 150 18 150 62Z", "#5cc8f2") + path("M44 56Q100 42 156 56L156 72Q100 58 44 72Z", "#fff") + circ(100, 20, 12, "#fff"),
+    t_beret: path("M42 52C38 22 82 12 118 16C160 20 164 46 150 56Q100 38 42 52Z", "#e5484d") + line("M106 16L110 7", INK, 5),
+    t_cat: path("M54 56L50 14L86 34Z", "#4a3f63") + path("M146 56L150 14L114 34Z", "#4a3f63") + path("M59 45L58 26L74 36Z", "#ffb3c4", 'stroke-width="1"') + path("M141 45L142 26L126 36Z", "#ffb3c4", 'stroke-width="1"'),
+    t_grad: path("M62 44Q100 30 138 44L138 60Q100 44 62 60Z", "#38405f") + path("M100 8L166 32L100 54L34 32Z", "#46507a") + line("M100 31L152 40L152 64", "#ffd95a", 4) + circ(152, 68, 6, "#ffd95a"),
+    t_gat: oval(100, 48, 74, 14, "#3a3348") + path("M72 46L78 4Q100 -2 122 4L128 46Q100 54 72 46Z", "#4b4260") + line("M73 40Q100 48 127 40", "#e5484d", 5),
+    t_crown: path("M60 54L52 12L78 32L100 4L122 32L148 12L140 54Q100 42 60 54Z", "#ffd43b") + circ(100, 34, 6, "#ff5d73") + circ(76, 40, 4, "#5cc8f2") + circ(124, 40, 4, "#5cc8f2")
+  };
+
+  // ---------- สัตว์เลี้ยง ----------
+  const eyes = (x, y, gap = 9) => circ(x - gap, y, 2.8, INK, false) + circ(x + gap, y, 2.8, INK, false);
+  const smile = (x, y) => line(`M${x - 4} ${y}Q${x} ${y + 4} ${x + 4} ${y}`, INK, 2);
+  const beast = (fill, ears, extra) => oval(166, 194, 17, 13, fill) + ears + oval(166, 172, 21, 18, fill) + extra + eyes(166, 171) + smile(166, 177);
+  const PET = {
+    p_none: "",
+    p_chick: circ(166, 186, 19, "#ffe15c") + eyes(166, 182, 7) + path("M161 187L171 187L166 193Z", "#ff9a3c", 'stroke-width="2"') + line("M160 205L160 209", "#ff9a3c") + line("M172 205L172 209", "#ff9a3c") + line("M166 167L168 160", INK),
+    p_slime: path("M142 204C138 176 156 162 166 158C176 162 194 176 190 204Q166 211 142 204Z", "#7ee8a2") + eyes(166, 187) + smile(166, 193) + oval(156, 175, 5, 3, "#d8ffe4", false),
+    p_cat: beast("#ffb35c", path("M148 164L147 146L161 156Z", "#ffb35c") + path("M184 164L185 146L171 156Z", "#ffb35c"), line("M166 156L166 162", "#d97a24")),
+    p_shiba: beast("#e39a55", path("M149 163L150 147L162 156Z", "#e39a55") + path("M183 163L182 147L170 156Z", "#e39a55"), oval(166, 179, 11, 8, "#fff5e6", false) + circ(166, 175, 2.5, INK, false)),
+    p_tiger: beast("#ffa53d", circ(150, 157, 7, "#ffa53d") + circ(182, 157, 7, "#ffa53d"), line("M160 156L160 161") + line("M166 155L166 162") + line("M172 156L172 161") + oval(166, 180, 9, 6, "#fff", false)),
+    p_dragon: path("M150 186L132 172L138 192Z", "#ffd95a") + path("M182 186L198 172L194 192Z", "#ffd95a") + beast("#6fd6c0", path("M153 158L150 144L162 154Z", "#ffd95a") + path("M179 158L182 144L170 154Z", "#ffd95a"), oval(166, 180, 10, 6, "#d9fff6", false))
+  };
+
+  // ---------- ฉากหลัง ----------
+  const cloud = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><circle cx="0" cy="0" r="12"/><circle cx="15" cy="-6" r="15"/><circle cx="32" cy="0" r="12"/><rect x="0" y="0" width="32" height="12"/></g>`;
+  const hill = (c, y) => `<path d="M0 ${y}Q50 ${y - 20} 100 ${y - 4}T200 ${y - 8}V220H0Z" fill="${c}"/>`;
+  const BG = {
+    b_sky: box(0, 0, 200, 220, "#9fdcff") + cloud(14, 66) + cloud(146, 88, 0.8) + hill("#a8e6a1", 178) + hill("#7fd48a", 196),
+    b_class: box(0, 0, 200, 220, "#ffeccc") + box(20, 24, 160, 92, "#b9814f", 6) + box(27, 31, 146, 78, "#3f7a63", 3) + line("M38 48L70 48", "#cfe8dc", 3) + line("M38 60L58 60", "#cfe8dc", 3) + line("M146 88L162 88", "#cfe8dc", 3) + box(0, 180, 200, 40, "#d9a871") + line("M0 180L200 180", "#b9814f", 4),
+    b_sakura: box(0, 0, 200, 220, "#ffe3ec") + line("M200 90Q160 66 128 30", "#8a5a44", 9) + [[190, 40, 26], [160, 26, 24], [128, 22, 20], [176, 66, 20], [10, 20, 26], [36, 10, 20]].map(([x, y, r]) => circ(x, y, r, "#ffb6cb", false)).join("") + [[30, 90], [60, 60], [172, 120], [18, 140], [150, 100]].map(([x, y]) => oval(x, y, 5, 3, "#ff8fae", false)).join("") + hill("#c9ecb4", 188),
+    b_city: box(0, 0, 200, 220, "#2f2a5c") + circ(166, 58, 15, "#ffe9a8", false) + [[6, 92, 34], [44, 64, 30], [78, 104, 36], [118, 74, 32], [154, 98, 40]].map(([x, y, w], n) => box(x, y, w, 130, n % 2 ? "#4b4590" : "#3c3778") + [0, 1, 2, 3].map((i) => box(x + 6, y + 10 + i * 18, 7, 9, i % 2 ? "#ffd95a" : "#ff8fae") + box(x + w - 13, y + 10 + i * 18, 7, 9, i % 2 ? "#5cc8f2" : "#ffd95a")).join("")).join("") + box(0, 190, 200, 30, "#241f47"),
+    b_palace: box(0, 0, 200, 220, "#bfe6f7") + path("M8 82Q50 72 100 36Q150 72 192 82L180 92L20 92Z", "#3f7a8c") + box(30, 92, 140, 82, "#e8674f") + [40, 72, 118, 150].map((x) => box(x, 92, 9, 82, "#a83b33")).join("") + box(26, 88, 148, 9, "#4fae88") + box(12, 172, 176, 12, "#e6ddd0") + box(0, 184, 200, 36, "#d2c6b4"),
+    b_space: box(0, 0, 200, 220, "#221a4d") + [[24, 30, 6], [60, 16, 4], [180, 90, 6], [16, 110, 4], [150, 16, 5], [186, 140, 4], [30, 160, 5]].map(([x, y, s]) => star(x, y, s, "#fff3b0")).join("") + circ(164, 66, 17, "#ff9bb0", false) + line("M138 74Q164 82 191 57", "#ffd95a", 5) + `<path d="M0 196Q100 168 200 196V220H0Z" fill="#8d7fd6"/>` + oval(50, 202, 14, 4, "#6f61bd", false) + oval(150, 204, 18, 4, "#6f61bd", false)
+  };
+
+  const FACES = {
+    happy: oval(80, 100, 7, 10, INK, false) + oval(120, 100, 7, 10, INK, false) + circ(83, 95, 3, "#fff", false) + circ(123, 95, 3, "#fff", false) + line("M94 114Q100 120 106 114"),
+    joy: line("M72 102Q80 92 88 102", INK, 4) + line("M112 102Q120 92 128 102", INK, 4) + path("M91 111Q100 128 109 111Z", "#ff5d73"),
+    sad: oval(80, 101, 6, 8, INK, false) + oval(120, 101, 6, 8, INK, false) + line("M70 88L86 91") + line("M130 88L114 91") + line("M94 119Q100 113 106 119") + path("M132 106Q138 116 132 118Q126 116 132 106Z", "#8fd3ff", 'stroke-width="2"')
+  };
+
+  const known = (map, id, fallback) => (Object.prototype.hasOwnProperty.call(map, id) ? map[id] : map[fallback]);
+  function parts(outfit, face) {
+    const o = { ...START_OUTFIT, ...(outfit || {}) };
+    const hair = known(HAIR, o.hair, "h_short");
+    return oval(100, 206, 42, 7, "#4a356030", false) + hair[0] + known(CLOTH, o.cloth, "c_tee") +
+      circ(50, 100, 9, SKIN) + circ(150, 100, 9, SKIN) + oval(100, 90, 52, 46, SKIN) +
+      oval(67, 113, 8, 5, "#ffb0b0", false) + oval(133, 113, 8, 5, "#ffb0b0", false) +
+      (FACES[face] || FACES.happy) + hair[1] + known(HAT, o.hat, "t_none") + known(PET, o.pet, "p_none");
+  }
+  // mode: full = มีฉากหลัง, body = ตัวละครอย่างเดียว, head = เฉพาะหัวสำหรับกระดานอันดับ
+  function avatar(outfit, mode = "full", face = "happy") {
+    const o = { ...START_OUTFIT, ...(outfit || {}) };
+    const bg = known(BG, o.bg, "b_sky");
+    const body = `<svg viewBox="0 -6 200 222" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${parts(o, face)}</svg>`;
+    if (mode === "body") return body;
+    if (mode === "head") return `<svg viewBox="28 -6 144 144" aria-hidden="true"><g transform="translate(0 -8)">${bg}</g>${parts(o, face)}</svg>`;
+    // ฉากขยายเต็มกรอบ ส่วนตัวละครต้องเห็นครบทั้งตัวเสมอ
+    return `<div class="layers"><svg viewBox="0 20 200 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${bg}</svg>${body}</div>`;
+  }
+
+  // ---------- บอสข้อสอบประจำรอบ ----------
+  function monster(slot, hurt) {
+    const c = { m: "#ffd95a", n: "#ff9a6b", e: "#a08be8" }[slot] || "#7ee8a2";
+    const eye = hurt
+      ? line("M62 84L76 94M76 84L62 94M104 84L118 94M118 84L104 94", INK, 4)
+      : circ(69, 90, 11, "#fff") + circ(111, 90, 11, "#fff") + circ(71, 92, 5, INK, false) + circ(109, 92, 5, INK, false) + line("M54 74L80 81", INK, 5) + line("M126 74L100 81", INK, 5);
+    return `<svg viewBox="0 0 180 180" aria-hidden="true">${oval(90, 168, 52, 8, "#4a356030", false)}
+      ${path("M36 40L20 14L58 26Z", c) + path("M144 40L160 14L122 26Z", c)}
+      ${line("M34 104L14 88", INK, 8) + line("M146 104L166 88", INK, 8)}
+      ${path("M34 26H146V150L132 162L118 150L104 162L90 150L76 162L62 150L48 162L34 150Z", c)}
+      ${box(48, 38, 84, 26, "#fffbf0", 6)}<text x="90" y="58" text-anchor="middle" font-size="19" font-weight="700" fill="${INK}">ข้อสอบ</text>
+      ${eye}${path(hurt ? "M76 122Q90 108 104 122Q90 130 76 122Z" : "M68 116Q90 138 112 116Z", "#e5484d")}${hurt ? "" : path("M78 119L84 128L89 121Z", "#fff", 'stroke-width="1"')}</svg>`;
+  }
+
+  // ภาพตัวอย่างของแต่ละชิ้นในร้าน
+  function thumb(item) {
+    const S = (view, body) => `<svg viewBox="${view}" aria-hidden="true">${body}</svg>`;
+    if (item.slot === "bg") return S("0 0 200 220", BG[item.id]);
+    if (item.id.endsWith("_none")) return S("0 0 60 60", `<circle cx="30" cy="30" r="17" fill="none" stroke="#c9bfd6" stroke-width="5"/><path d="M18 42L42 18" stroke="#c9bfd6" stroke-width="5"/>`);
+    if (item.slot === "hair") return S("14 0 172 190", HAIR[item.id][0] + oval(100, 90, 52, 46, SKIN) + HAIR[item.id][1]);
+    if (item.slot === "cloth") return S("44 122 112 92", CLOTH[item.id]);
+    if (item.slot === "hat") return S("22 -8 156 90", HAT[item.id]);
+    return S("126 138 76 76", PET[item.id]);
+  }
+
+  Object.assign(KP, { ITEMS, START_OUTFIT, avatar, monster, thumb, item: (id) => ITEMS.find((i) => i.id === id) });
+})();
