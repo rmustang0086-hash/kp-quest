@@ -31,10 +31,14 @@
     ["t_cat", "hat", "หูแมว", 1800], ["t_grad", "hat", "หมวกบัณฑิต", 3500], ["t_gat", "hat", "หมวกคัท", 4500], ["t_crown", "hat", "มงกุฎ", 10000],
     ["t_straw", "hat", "หมวกฟาง", 1400], ["t_flower", "hat", "มงกุฎดอกไม้", 2200], ["t_phone", "hat", "หูฟัง", 2600], ["t_santa", "hat", "หมวกซานต้า", 3000], ["t_witch", "hat", "หมวกจอมเวท", 4000],
     ["t_halo", "hat", "วงแหวนเทวดา", 15000, true],
+    ["t_sprout", "hat", "ต้นอ่อน", 700], ["t_cap", "hat", "หมวกแก๊ป", 900], ["t_party", "hat", "หมวกปาร์ตี้", 1100], ["t_bunny", "hat", "หูกระต่าย", 1900], ["t_chef", "hat", "หมวกเชฟ", 2100],
+    ["t_frog", "hat", "หมวกกบ", 2300], ["t_pirate", "hat", "หมวกโจรสลัด", 4200], ["t_viking", "hat", "หมวกไวกิ้ง", 5200], ["t_astro", "hat", "หมวกอวกาศ", 15000, true],
     ["p_none", "pet", "ไม่มี", 0], ["p_chick", "pet", "ลูกเจี๊ยบ", 2000], ["p_slime", "pet", "สไลม์", 2500], ["p_cat", "pet", "แมวส้ม", 3000],
     ["p_shiba", "pet", "ชิบะ", 4000], ["p_tiger", "pet", "เสือน้อย", 8000], ["p_dragon", "pet", "มังกรน้อย", 12000],
     ["p_rabbit", "pet", "กระต่าย", 2300], ["p_ghost", "pet", "ผีน้อย", 3200], ["p_penguin", "pet", "เพนกวิน", 3500], ["p_fox", "pet", "จิ้งจอก", 4500], ["p_panda", "pet", "แพนด้า", 6000],
     ["p_unicorn", "pet", "ยูนิคอร์น", 15000, true],
+    ["p_hamster", "pet", "แฮมสเตอร์", 2200], ["p_frog", "pet", "กบน้อย", 2400], ["p_pig", "pet", "หมูน้อย", 2600], ["p_turtle", "pet", "เต่าน้อย", 2800], ["p_koala", "pet", "โคอาล่า", 3800],
+    ["p_hippo", "pet", "ฮิปโปน้อย", 4200], ["p_elephant", "pet", "ช้างน้อย", 5800], ["p_robot", "pet", "หุ่นยนต์จิ๋ว", 7000], ["p_phoenix", "pet", "ฟีนิกซ์", 15000, true],
     ["b_sky", "bg", "ท้องฟ้า", 0], ["b_class", "bg", "ห้องเรียน", 1500], ["b_sakura", "bg", "ซากุระ", 2500], ["b_city", "bg", "เมืองกลางคืน", 3500],
     ["b_palace", "bg", "พระราชวัง", 6000], ["b_space", "bg", "อวกาศ", 8000]
   ].map(([id, slot, name, price, gacha = false]) => ({ id, slot, name, price, gacha }));
@@ -43,7 +47,7 @@
   const START_OUTFIT = { hair: "h_short", cloth: "c_tee", hat: "t_none", pet: "p_none", bg: "b_sky" };
 
   // ---------- ผม: [ชั้นหลังศีรษะ, ชั้นหน้าศีรษะ, ส่วนตั้งสูงที่ซ่อนเมื่อใส่หมวกครอบ] ----------
-  const COVER = ["t_beanie", "t_beret", "t_grad", "t_gat", "t_straw", "t_santa", "t_witch"];
+  const COVER = ["t_beanie", "t_beret", "t_grad", "t_gat", "t_straw", "t_santa", "t_witch", "t_cap", "t_party", "t_chef", "t_frog", "t_pirate", "t_viking", "t_astro"];
   const bangs = "M48 98C38 48 68 28 100 28C132 28 162 48 152 98C148 88 144 80 138 73C129 82 119 80 112 70C103 82 87 83 78 71C70 81 55 84 48 98Z";
   const shine = (c) => line("M70 50Q82 40 96 39", c, 5);
   const HAIR = {
@@ -108,7 +112,16 @@
     t_phone: line("M46 88C42 14 158 14 154 88", INK, 14) + line("M46 88C42 14 158 14 154 88", "#5cc8f2", 8) + oval(46, 94, 11, 18, "#ff7a96") + oval(154, 94, 11, 18, "#ff7a96"),
     t_santa: santaHat,
     t_witch: oval(100, 52, 70, 13, "#6a4cc0") + path("M64 47Q86 30 92 4Q108 -6 124 10Q112 12 117 24L136 47Q100 57 64 47Z", "#7a5cd0") + line("M66 45Q100 55 134 45", "#ffd43b", 6) + star(103, 27, 8, "#ffe27a"),
-    t_halo: `<ellipse cx="100" cy="16" rx="38" ry="10" fill="none" stroke="${INK}" stroke-width="13"/><ellipse cx="100" cy="16" rx="38" ry="10" fill="none" stroke="#ffe27a" stroke-width="7"/>` + star(146, 26, 7, "#fff3b0") + star(56, 28, 5, "#fff3b0")
+    t_halo: `<ellipse cx="100" cy="16" rx="38" ry="10" fill="none" stroke="${INK}" stroke-width="13"/><ellipse cx="100" cy="16" rx="38" ry="10" fill="none" stroke="#ffe27a" stroke-width="7"/>` + star(146, 26, 7, "#fff3b0") + star(56, 28, 5, "#fff3b0"),
+    t_sprout: line("M100 34Q98 22 101 14", INK, 9) + line("M100 34Q98 22 101 14", "#4fae6d", 4) + path("M100 16C84 18 72 10 70 -1C86 -4 99 4 100 16Z", "#7ed957") + path("M101 16C103 4 116 -3 131 0C130 12 117 19 101 16Z", "#7ed957"),
+    t_cap: path("M50 62C50 14 150 14 150 62Q100 46 50 62Z", "#4f7fe0") + line("M100 25L100 50", "#3a62b8", 2) + circ(100, 25, 5, "#ffd43b") + path("M54 58Q100 42 146 58Q166 66 158 74Q148 78 138 70Q100 56 62 70Q52 78 42 74Q34 66 54 58Z", "#ff7a59") + star(100, 41, 8, "#fff"),
+    t_party: path("M70 48L100 -1L130 48Q100 58 70 48Z", "#ff8fae") + line("M83 29Q100 37 115 25", "#ffe27a", 6) + line("M76 42Q100 52 123 39", "#5cc8f2", 6) + path("M70 48L100 -1L130 48Q100 58 70 48Z", "none") + circ(100, 3, 7, "#ffd43b"),
+    t_bunny: path("M66 44C50 24 50 -2 62 -3C76 -3 84 18 84 36Z", "#fff") + path("M116 36C116 18 124 -3 138 -3C150 -2 150 24 134 44Z", "#fff") + path("M68 34C60 20 58 7 63 6C70 7 76 20 77 31Z", "#ffb3c4", 'stroke-width="1"') + path("M123 31C124 20 130 7 137 6C142 7 140 20 132 34Z", "#ffb3c4", 'stroke-width="1"') + line("M52 60Q100 22 148 60", INK, 10) + line("M52 60Q100 22 148 60", "#ffb3c4", 5),
+    t_chef: circ(70, 26, 19, "#fff") + circ(130, 26, 19, "#fff") + circ(100, 17, 21, "#fff") + `<path d="M60 26H140V48H60Z" fill="#fff"/>` + path("M58 38Q100 26 142 38L144 62Q100 46 56 62Z", "#fff") + line("M84 26L86 32M116 26L114 32", "#cfc6dc", 3),
+    t_frog: circ(68, 22, 15, "#7ed957") + circ(132, 22, 15, "#7ed957") + path("M48 64C46 18 154 18 152 64Q100 44 48 64Z", "#7ed957") + circ(68, 21, 9, "#fff") + circ(132, 21, 9, "#fff") + circ(69, 22, 4.5, INK, false) + circ(131, 22, 4.5, INK, false) + line("M84 40Q100 49 116 40") + circ(76, 42, 4, "#ffb3c4", false) + circ(124, 42, 4, "#ffb3c4", false),
+    t_pirate: path("M32 60C40 34 60 6 100 5C140 6 160 34 168 60Q134 40 100 41Q66 40 32 60Z", "#3a3348") + line("M41 50Q66 33 100 33Q134 33 159 50", "#ffd43b", 4) + circ(100, 19, 9, "#fff", false) + box(95, 23, 10, 8, "#fff", 2) + circ(96.5, 19, 2.3, INK, false) + circ(103.5, 19, 2.3, INK, false),
+    t_viking: path("M56 46C36 46 26 28 32 4C40 20 50 24 64 28Z", "#fff5e0") + path("M144 46C164 46 174 28 168 4C160 20 150 24 136 28Z", "#fff5e0") + path("M52 58C52 14 148 14 148 58Q100 42 52 58Z", "#aeb6cf") + line("M100 24L100 46", INK, 11) + line("M100 24L100 46", "#ffd43b", 6) + path("M48 54Q100 36 152 54L152 67Q100 50 48 67Z", "#ffd43b") + [66, 100, 134].map((x) => circ(x, x === 100 ? 52 : 56, 3, "#b9814f", false)).join(""),
+    t_astro: `<circle cx="100" cy="76" r="71" fill="#d9f3ff" fill-opacity=".1" stroke="${INK}" stroke-width="9"/><circle cx="100" cy="76" r="71" fill="none" stroke="#fff" stroke-width="4"/>` + line("M46 58Q54 34 76 24", "#fff", 7) + line("M41 74L41 77", "#fff", 7) + path("M58 128Q100 146 142 128L146 141Q100 160 54 141Z", "#fff") + circ(100, 146, 4, "#e5484d") + circ(84, 144, 3, "#5cc8f2", false) + circ(116, 144, 3, "#ffd43b", false)
   };
 
   // ---------- สัตว์เลี้ยง ----------
@@ -128,7 +141,16 @@
     p_penguin: line("M147 184L140 194", INK, 7) + line("M185 184L192 194", INK, 7) + oval(158, 207, 7, 3.5, "#ff9a3c") + oval(174, 207, 7, 3.5, "#ff9a3c") + oval(166, 183, 21, 24, "#46507a") + oval(166, 190, 14, 15, "#fff", false) + oval(159, 176, 8, 8, "#fff", false) + oval(173, 176, 8, 8, "#fff", false) + eyes(166, 176, 7) + path("M161 181L171 181L166 187Z", "#ff9a3c", 'stroke-width="2"'),
     p_fox: path("M178 200Q204 198 198 172Q184 176 180 190Z", "#ff8a4c") + beast("#ff8a4c", path("M148 165L146 143L163 156Z", "#ff8a4c") + path("M184 165L186 143L169 156Z", "#ff8a4c"), oval(166, 181, 13, 7, "#fff5e6", false) + circ(166, 176, 2.5, INK, false)),
     p_panda: oval(166, 194, 18, 14, "#fff") + oval(154, 192, 6, 8, INK, false) + oval(178, 192, 6, 8, INK, false) + circ(150, 157, 7, INK) + circ(182, 157, 7, INK) + oval(166, 172, 21, 18, "#fff") + oval(157, 171, 6, 7, INK, false) + oval(175, 171, 6, 7, INK, false) + circ(158, 170, 2.4, "#fff", false) + circ(174, 170, 2.4, "#fff", false) + circ(166, 177, 2.4, INK, false) + smile(166, 180),
-    p_unicorn: path("M182 200Q202 196 194 176Q184 180 180 192Z", "#b79cf0") + beast("#fff", path("M151 163L149 149L160 156Z", "#fff") + path("M181 163L183 149L172 156Z", "#fff") + path("M161 157L166 138L171 157Z", "#ffd43b"), circ(148, 164, 6, "#ff9db1") + circ(145, 174, 6, "#b79cf0") + circ(148, 184, 5, "#8fd3ff") + circ(179, 178, 3.5, "#ffb3c4", false) + circ(157, 178, 3.5, "#ffb3c4", false))
+    p_unicorn: path("M182 200Q202 196 194 176Q184 180 180 192Z", "#b79cf0") + beast("#fff", path("M151 163L149 149L160 156Z", "#fff") + path("M181 163L183 149L172 156Z", "#fff") + path("M161 157L166 138L171 157Z", "#ffd43b"), circ(148, 164, 6, "#ff9db1") + circ(145, 174, 6, "#b79cf0") + circ(148, 184, 5, "#8fd3ff") + circ(179, 178, 3.5, "#ffb3c4", false) + circ(157, 178, 3.5, "#ffb3c4", false)),
+    p_hamster: beast("#f2b56b", circ(151, 157, 7, "#f2b56b") + circ(181, 157, 7, "#f2b56b") + circ(151, 157, 3, "#ffb3c4", false) + circ(181, 157, 3, "#ffb3c4", false), oval(156, 180, 8, 7, "#fff5e6", false) + oval(176, 180, 8, 7, "#fff5e6", false) + circ(166, 175, 2.2, "#ff7a96", false)),
+    p_frog: oval(150, 203, 9, 5, "#7ed957") + oval(182, 203, 9, 5, "#7ed957") + oval(166, 194, 17, 13, "#7ed957") + oval(166, 196, 10, 8, "#e6ffd6", false) + circ(154, 160, 8, "#7ed957") + circ(178, 160, 8, "#7ed957") + oval(166, 174, 23, 15, "#7ed957") + circ(154, 160, 5, "#fff", false) + circ(178, 160, 5, "#fff", false) + eyes(166, 160, 12) + line("M156 177Q166 184 176 177") + circ(149, 176, 3, "#ffb3c4", false) + circ(183, 176, 3, "#ffb3c4", false),
+    p_pig: line("M182 192Q192 190 189 184", INK, 3) + oval(166, 194, 17, 13, "#ffb3c4") + path("M149 165L147 149L162 156Z", "#ff9db1") + path("M183 165L185 149L170 156Z", "#ff9db1") + oval(166, 172, 21, 18, "#ffb3c4") + eyes(166, 169, 11) + oval(166, 177, 8, 6, "#ff8fae") + circ(163, 177, 1.6, INK, false) + circ(169, 177, 1.6, INK, false),
+    p_turtle: oval(150, 205, 7, 5, "#a8e07a") + oval(178, 205, 7, 5, "#a8e07a") + path("M188 199L198 203L187 205Z", "#a8e07a") + path("M140 202C140 170 192 170 192 202Q166 210 140 202Z", "#3d9d74") + path("M158 184L174 184L180 195L166 201L152 195Z", "#6cc79b", 'stroke-width="2"') + oval(150, 174, 16, 15, "#a8e07a") + eyes(149, 173, 6) + smile(149, 179) + circ(140, 179, 2.6, "#ffb3c4", false) + circ(159, 179, 2.6, "#ffb3c4", false),
+    p_koala: beast("#b9c0d0", circ(146, 162, 10, "#b9c0d0") + circ(186, 162, 10, "#b9c0d0") + circ(146, 162, 5, "#ffd3e2", false) + circ(186, 162, 5, "#ffd3e2", false), oval(166, 176, 5, 7, INK, false)) + line("M161 184Q166 187 171 184", INK, 2),
+    p_hippo: oval(166, 196, 19, 12, "#a79bb5") + circ(151, 158, 6, "#a79bb5") + circ(181, 158, 6, "#a79bb5") + circ(151, 158, 2.5, "#ffb3c4", false) + circ(181, 158, 2.5, "#ffb3c4", false) + oval(166, 170, 19, 16, "#a79bb5") + oval(166, 181, 22, 12, "#cbbfd6") + eyes(166, 166, 9) + circ(158, 177, 2, INK, false) + circ(174, 177, 2, INK, false) + line("M154 185Q166 191 178 185", INK, 2) + circ(149, 181, 3, "#ffb3c4", false) + circ(183, 181, 3, "#ffb3c4", false),
+    p_elephant: oval(166, 196, 18, 12, "#8fb8e8") + oval(145, 170, 13, 16, "#8fb8e8") + oval(187, 170, 13, 16, "#8fb8e8") + oval(145, 171, 7, 10, "#ffd3e2", false) + oval(187, 171, 7, 10, "#ffd3e2", false) + oval(166, 170, 19, 18, "#8fb8e8") + eyes(166, 168) + line("M166 176Q166 196 178 192", INK, 13) + line("M166 176Q166 196 178 192", "#8fb8e8", 7) + circ(153, 176, 3, "#ffb3c4", false),
+    p_robot: line("M166 158L166 149", INK, 4) + circ(166, 146, 4.5, "#ff5d73") + line("M148 190L141 197", INK, 6) + line("M184 190L191 197", INK, 6) + `<rect x="152" y="182" width="28" height="22" rx="6" fill="#aeb6cf" ${L}/><rect x="145" y="157" width="42" height="27" rx="9" fill="#d5dbea" ${L}/>` + box(150, 162, 32, 17, "#38405f", 6) + circ(159, 169, 3, "#7be0c3", false) + circ(173, 169, 3, "#7be0c3", false) + line("M163 174Q166 177 169 174", "#7be0c3", 2) + circ(166, 193, 4, "#ffd43b"),
+    p_phoenix: path("M176 196C196 204 202 188 197 172C190 180 186 178 188 166C178 174 174 184 172 192Z", "#ffb03a") + path("M150 190L132 178L136 196L148 202Z", "#ff7a4c") + oval(164, 192, 17, 14, "#ff7a4c") + path("M156 160C150 148 158 144 158 140C164 146 164 150 166 152C166 146 172 144 174 141C178 150 174 156 174 162Z", "#ffd43b") + circ(164, 172, 17, "#ff7a4c") + oval(164, 197, 9, 7, "#ffd95a", false) + eyes(164, 170, 7) + path("M159 175L169 175L164 182Z", "#ffd43b", 'stroke-width="2"') + circ(153, 177, 3, "#ffc0a8", false) + circ(175, 177, 3, "#ffc0a8", false)
   };
 
   // ---------- ฉากหลัง ----------
@@ -191,7 +213,7 @@
     if (item.id.endsWith("_none")) return S("0 0 60 60", `<circle cx="30" cy="30" r="17" fill="none" stroke="#c9bfd6" stroke-width="5"/><path d="M18 42L42 18" stroke="#c9bfd6" stroke-width="5"/>`);
     if (item.slot === "hair") return S("14 -6 172 196", HAIR[item.id][0] + oval(100, 90, 52, 46, SKIN) + HAIR[item.id][1] + (HAIR[item.id][2] || ""));
     if (item.slot === "cloth") return S("44 122 112 92", CLOTH[item.id]);
-    if (item.slot === "hat") return S("22 -8 156 90", HAT[item.id]);
+    if (item.slot === "hat") return S(item.id === "t_astro" ? "8 -6 184 168" : "22 -8 156 90", HAT[item.id]);
     return S("126 138 76 76", PET[item.id]);
   }
 
