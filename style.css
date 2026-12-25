@@ -178,10 +178,24 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
 .card-info b { font-weight: 500; }
 .card-close { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; font-size: 1.6rem; line-height: 1; }
 
+/* ธีมคริสต์มาส: คลาส xmas ใส่โดย avatar.js ตามวันที่ */
+.prop { position: absolute; pointer-events: none; }
+.xmas { --snow: radial-gradient(circle at 20% 15%, #fff 2.5px, transparent 3.5px), radial-gradient(circle at 70% 35%, #fff 3.5px, transparent 4.5px), radial-gradient(circle at 42% 62%, #fff 2px, transparent 3px), radial-gradient(circle at 88% 82%, #fff 3px, transparent 4px), radial-gradient(circle at 10% 90%, #fff 3px, transparent 4px); }
+.xmas body { background: linear-gradient(#6fa8dc, #b9dcf5 50%, #f3faff) fixed; }
+.xmas body::before, .xmas .stage::after, .xmas .scene::after, .xmas .arena::after, .xmas .garden-frame::after { content: ""; position: absolute; inset: -160px 0 0; background: var(--snow) 0 0 / 160px 160px; pointer-events: none; }
+.xmas body::before { position: fixed; z-index: -1; }
+.xmas .stage, .xmas .scene { position: relative; }
+.xmas .stage::before, .xmas .scene::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 34px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'34'%3E%3Cpath%20d%3D'M0%204Q30%2026%2060%204T120%204'%20fill%3D'none'%20stroke%3D'none'%2F%3E%3Cpath%20d%3D'M0%204Q30%2024%2060%204Q90%2024%20120%204'%20fill%3D'none'%20stroke%3D'%232f6b4a'%20stroke-width%3D'3'%2F%3E%3Cg%20stroke%3D'%234a3560'%20stroke-width%3D'2'%3E%3Ccircle%20cx%3D'15'%20cy%3D'17'%20r%3D'6'%20fill%3D'%23ff5d73'%2F%3E%3Ccircle%20cx%3D'45'%20cy%3D'17'%20r%3D'6'%20fill%3D'%23ffd43b'%2F%3E%3Ccircle%20cx%3D'75'%20cy%3D'17'%20r%3D'6'%20fill%3D'%2345c78c'%2F%3E%3Ccircle%20cx%3D'105'%20cy%3D'17'%20r%3D'6'%20fill%3D'%235cc8f2'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 120px 34px; pointer-events: none; }
+.xmas .arena { background: linear-gradient(#a9d3f2 68%, #f4fbff 68%); }
+.xmas .garden-frame { background: #e9f5fd; }
+.xmas .btn.pink { background: #d63a45; color: #fff; }
+
 #toast { position: fixed; z-index: 9; left: 50%; bottom: 100px; transform: translate(-50%, 20px); max-width: min(420px, 90vw); padding: 10px 18px; border-radius: 16px; background: var(--ink); color: #fff; font: 500 1rem var(--game); text-align: center; opacity: 0; pointer-events: none; transition: .2s; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (prefers-reduced-motion: no-preference) {
+  .xmas body::before, .xmas .stage::after, .xmas .scene::after, .xmas .arena::after, .xmas .garden-frame::after { animation: snow 9s linear infinite; }
+  .bulb { animation: glow 1.6s ease-in-out infinite; }
   .walking .body { animation: waddle .56s ease-in-out infinite; }
   .walking .leg-a { animation: lift .56s ease-in-out infinite; }
   .walking .leg-b { animation: lift .56s -.28s ease-in-out infinite; }
@@ -194,6 +208,8 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
   .lose .boss svg { animation: strike-left .5s; }
   .pop { animation: pop .45s cubic-bezier(.2, 1.6, .4, 1); }
 }
+@keyframes snow { to { transform: translateY(160px); } }
+@keyframes glow { 50% { opacity: .45; } }
 @keyframes waddle { 25% { transform: translateY(-3px) rotate(-3deg); } 50% { transform: none; } 75% { transform: translateY(-3px) rotate(3deg); } }
 @keyframes lift { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-9px); } }
 @keyframes hop { 40% { transform: translateY(-16px) scaleY(1.04); } 80% { transform: scaleY(.95); } }

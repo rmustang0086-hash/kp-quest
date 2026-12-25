@@ -10,6 +10,12 @@
   const box = (x, y, w, h, fill, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
   const star = (x, y, s, fill) => `<path d="M${x} ${y - s}L${x + s * 0.28} ${y - s * 0.28}L${x + s} ${y}L${x + s * 0.28} ${y + s * 0.28}L${x} ${y + s}L${x - s * 0.28} ${y + s * 0.28}L${x - s} ${y}L${x - s * 0.28} ${y - s * 0.28}Z" fill="${fill}"/>`;
 
+  // ธีมคริสต์มาสเปิดเอง 1 ธ.ค. ถึง 5 ม.ค. ตามเวลาไทย
+  const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(5, 10);
+  const xmas = today >= "12-01" || today <= "01-05";
+  document.documentElement.classList.toggle("xmas", xmas);
+  const santaHat = path("M50 58C52 14 96 -2 134 12C152 20 164 40 162 60L146 58C144 48 140 42 134 38L148 58Z", "#e5484d") + path("M44 52Q100 34 156 52L156 68Q100 52 44 68Z", "#fff") + circ(158, 66, 11, "#fff");
+
   // [รหัส, ช่อง, ชื่อ, ราคา] ราคาต้องตรงกับ database/setup.sql
   const ITEMS = [
     ["h_short", "hair", "ผมสั้น", 0], ["h_bob", "hair", "ผมบ๊อบ", 0], ["h_twin", "hair", "มัดแกละ", 1500],
@@ -130,7 +136,7 @@
       ${line("M34 104L14 88", INK, 8) + line("M146 104L166 88", INK, 8)}
       ${path("M34 26H146V150L132 162L118 150L104 162L90 150L76 162L62 150L48 162L34 150Z", c)}
       ${box(48, 38, 84, 26, "#fffbf0", 6)}<text x="90" y="58" text-anchor="middle" font-size="19" font-weight="700" fill="${INK}">ข้อสอบ</text>
-      ${eye}${path(hurt ? "M76 122Q90 108 104 122Q90 130 76 122Z" : "M68 116Q90 138 112 116Z", "#e5484d")}${hurt ? "" : path("M78 119L84 128L89 121Z", "#fff", 'stroke-width="1"')}</svg>`;
+      ${eye}${path(hurt ? "M76 122Q90 108 104 122Q90 130 76 122Z" : "M68 116Q90 138 112 116Z", "#e5484d")}${hurt ? "" : path("M78 119L84 128L89 121Z", "#fff", 'stroke-width="1"')}${xmas ? `<g transform="translate(27 -6) scale(.63)">${santaHat}</g>` : ""}</svg>`;
   }
 
   // ภาพตัวอย่างของแต่ละชิ้นในร้าน
@@ -144,5 +150,5 @@
     return S("126 138 76 76", PET[item.id]);
   }
 
-  Object.assign(KP, { ITEMS, START_OUTFIT, avatar, monster, thumb, item: (id) => ITEMS.find((i) => i.id === id) });
+  Object.assign(KP, { xmas, ITEMS, START_OUTFIT, avatar, monster, thumb, item: (id) => ITEMS.find((i) => i.id === id) });
 })();
