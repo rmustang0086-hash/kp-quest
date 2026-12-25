@@ -236,6 +236,9 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
 .pet-hind { transform-origin: 147px 197px; }
 .pet-fore { transform-origin: 170px 200px; }
 .pet-ears { transform-origin: 183px 168px; }
+.pet-lop-l { transform-origin: 161px 160px; }
+.pet-lop-r { transform-origin: 171px 160px; }
+.pet-nose { transform-origin: 166px 175px; }
 .pet-head { transform-origin: 166px 186px; }
 .pet-tail { transform-origin: 143px 187px; }
 .pet-tail-s { transform-origin: 180px 200px; }
@@ -321,6 +324,9 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
   .p_hippo .pet-sit { animation: wobble 1.2s ease-in-out infinite; transform-origin: 166px 206px; }
   .p_koala .pet-sit .pet-head { animation: doze 4.5s ease-in-out infinite; }
   .p_unicorn .pet-sit .pet-head { animation: toss 2.8s ease-in-out infinite; }
+  .pet .pet-lop-l { animation: lop-l 3.4s ease-in-out infinite; }
+  .pet .pet-lop-r { animation: lop-r 3.4s ease-in-out infinite; }
+  .pet .pet-nose { animation: nose 1.7s ease-in-out infinite; }
   /* ท่าเดิน */
   .walking .pet-wing-a, .walking .pet-wing-b { animation-duration: .22s; }
   .walking .pet-hop { animation: bunny .66s linear infinite; }
@@ -380,6 +386,9 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
 @keyframes bunny-ears { 0%, 100% { transform: rotate(6deg); } 30% { transform: rotate(-18deg); } 72% { transform: rotate(16deg); } }
 @keyframes wing-a { from { transform: rotate(12deg); } to { transform: rotate(-20deg); } }
 @keyframes wing-b { from { transform: rotate(-12deg); } to { transform: rotate(20deg); } }
+@keyframes lop-l { 0%, 55%, 100% { transform: none; } 60%, 68% { transform: rotate(-24deg); } 64%, 72% { transform: rotate(6deg); } }
+@keyframes lop-r { 0%, 20%, 72%, 100% { transform: none; } 26%, 34% { transform: rotate(24deg); } 30%, 38% { transform: rotate(-6deg); } 46% { transform: none; } 60% { transform: rotate(14deg); } }
+@keyframes nose { 0%, 40%, 100% { transform: none; } 48%, 64%, 80% { transform: translateY(-1.6px) scale(1.25, .8); } 56%, 72%, 88% { transform: translateY(.5px) scale(.9, 1.1); } }
 @keyframes flame { from { transform: scale(.92, .8); } to { transform: scale(1.05, 1.15); } }
 @keyframes float { 0%, 100% { transform: translate(-2px, -7px) rotate(-4deg); } 50% { transform: translate(2px, -15px) rotate(4deg); } }
 @keyframes glide { 0%, 100% { transform: translate(-1px, -11px) rotate(9deg); } 50% { transform: translate(1px, -19px) rotate(15deg); } }
