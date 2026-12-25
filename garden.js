@@ -205,7 +205,7 @@
     }
 
     // ---------- สุ่มพูด ----------
-    let deck = [], nextLine = 1;
+    let deck = [], nextLine = 3;
     function chatter() {
       for (const w of walkers) {
         if (w.sayUntil && clock >= w.sayUntil) {
@@ -214,9 +214,9 @@
         }
       }
       if (clock < nextLine) return;
-      nextLine = clock + rand(1.6, 3.4);
+      nextLine = clock + rand(7, 12);
       const talking = walkers.filter((w) => !w.bubble.hidden);
-      if (talking.length >= 4) return;
+      if (talking.length >= 3) return;
       // เลือกคนที่อยู่ในจอก่อน และไม่ให้กล่องคำพูดซ้อนกัน
       const free = walkers.filter((w) => w.bubble.hidden && w.sticker.hidden && !(w.job && w.job.kind === "chat")
         && talking.every((t) => Math.abs(t.x - w.x) > 190 || Math.abs(t.y - w.y) > 56));
@@ -330,7 +330,7 @@
       if (z.phase === "idle") return clock >= z.until ? invite(z) : undefined;
       if (z.phase === "gather") return z.crew.every((w) => w.state === "ready") ? begin(z) : undefined;
       if (clock >= z.until) return finish(z);
-      z.t += dt / { badminton: 1.05, ball: 0.95, chat: 2.3 }[z.kind];
+      z.t += dt / { badminton: 1.05, ball: 0.95, chat: 3.6 }[z.kind];
       if (z.t >= 1) {
         z.t -= 1;
         z.turn++;
