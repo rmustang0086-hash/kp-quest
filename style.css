@@ -76,8 +76,6 @@ h3 small { color: var(--soft); font-weight: 400; }
 .slots .done { background: #d4f7e8; border-color: #3d9d74; }
 .slots .open { background: #fff0b8; border-color: var(--ink); }
 .slots .missed, .slots .wait { color: var(--soft); }
-.gcal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.gcal a { display: grid; place-items: center; min-height: 44px; text-align: center; color: var(--ink); border: 2px solid var(--line); border-radius: 12px; background: #fff; font-size: .88rem; }
 
 .quiz { padding-top: calc(10px + env(safe-area-inset-top)); padding-bottom: 28px; gap: 10px; }
 .quiz-top { display: flex; align-items: center; gap: 10px; }

@@ -92,49 +92,8 @@
         }).join("")}</ol>
         <p class="hint">เล่นครบ 3 รอบ รับเพิ่ม 300 เหรียญ</p>
       </section>
-      <section class="panel remind">
-        <h3>เตือนเมื่อโจทย์มา</h3>
-        <p class="hint">เพิ่มลงปฏิทินครั้งเดียว มือถือจะเตือนทุกวันเวลา 07:00, 12:00 และ 18:00</p>
-        <button class="btn sky" data-do="ics">ไฟล์ปฏิทิน (iPhone, Outlook)</button>
-        <div class="gcal">${KP.SLOTS.map((s) => `<a href="${esc(googleLink(s))}" target="_blank" rel="noopener">Google ${s.time}</a>`).join("")}</div>
-      </section>
       <button class="link" data-do="logout">ออกจากระบบ</button>
     </main>${nav()}`;
-  }
-
-  // ---------- ปฏิทิน ----------
-  const pageUrl = () => (location.protocol.startsWith("http") ? location.origin + location.pathname : "");
-  const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
-  function slotStart(s) {
-    const today = Date.parse(new Date().toISOString().slice(0, 10) + "T00:00:00Z") + s.from * 3600000;
-    return today > Date.now() ? today : today + 86400000;
-  }
-  function googleLink(s) {
-    const at = slotStart(s);
-    const q = new URLSearchParams({
-      action: "TEMPLATE", text: "ก.พ. เควสต์ " + s.name, dates: stamp(at) + "/" + stamp(at + 600000),
-      recur: "RRULE:FREQ=DAILY", details: "โจทย์รอบใหม่มาแล้ว " + pageUrl()
-    });
-    return "https://calendar.google.com/calendar/render?" + q;
-  }
-  function downloadIcs() {
-    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KP Quest//TH", "CALSCALE:GREGORIAN"];
-    for (const s of KP.SLOTS) {
-      const at = slotStart(s);
-      lines.push("BEGIN:VEVENT", `UID:kp-quest-${s.key}@kp-quest`, "DTSTAMP:" + stamp(Date.now()), "DTSTART:" + stamp(at),
-        "DTEND:" + stamp(at + 600000), "RRULE:FREQ=DAILY", "SUMMARY:ก.พ. เควสต์ " + s.name, "DESCRIPTION:โจทย์รอบใหม่มาแล้ว");
-      if (pageUrl()) lines.push("URL:" + pageUrl());
-      lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:โจทย์รอบใหม่มาแล้ว", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
-    }
-    lines.push("END:VCALENDAR", "");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }));
-    a.download = "kp-quest.ics";
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    toast("เปิดไฟล์ kp-quest.ics แล้วกดเพิ่มลงปฏิทิน");
   }
 
   // ---------- ทำข้อสอบ ----------
@@ -364,7 +323,7 @@
 
   const DO = {
     mode() { mode = mode === "register" ? "login" : "register"; render(); },
-    play: startRound, practice: startPractice, next, ics: downloadIcs,
+    play: startRound, practice: startPractice, next,
     leave() { go("home"); },
     wear() { shopAction("wear"); },
     buy() { shopAction("buy"); },
