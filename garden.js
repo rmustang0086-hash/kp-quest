@@ -165,12 +165,14 @@
     scroller.innerHTML = `<div class="world" style="width:${WIDTH}px;height:${H}px">${ground(H)}
       ${TREES.map(([x, v, k]) => `<div class="tree" style="left:${x}px;top:${y(v)}px;z-index:${Math.round(y(v))};transform:scale(${Math.min(1, H / 520).toFixed(2)})">${tree(k)}</div>`).join("")}
       ${extras.map(([x, v, w, h, , art]) => `<div class="prop" style="left:${x - w / 2}px;top:${y(v) - h * 0.95}px;width:${w}px;height:${h}px;z-index:${Math.round(y(v))}">${art}</div>`).join("")}
-      ${walkers.map((w, i) => `<button class="walker ${w.nick === myNick ? "mine" : ""}" data-walker="${i}" aria-label="ดูชุดของ ${esc(w.nick)}"><span class="turn"><span class="body">${KP.avatar(w.outfit, "body")}</span></span><i class="spark" aria-hidden="true">✦</i><span class="bubble" aria-hidden="true" hidden></span><span class="sticker" aria-hidden="true" hidden></span><span class="tag">${esc(w.nick)}</span></button>`).join("")}
-      ${Object.entries(FLYERS).map(([k, art]) => `<i class="flyer" data-kind="${k}" hidden>${art}</i>`).join("")}</div>`;
+      ${walkers.map((w, i) => `<button class="walker ${w.nick === myNick ? "mine" : ""}" data-walker="${i}" aria-label="ดูชุดของ ${esc(w.nick)}"><span class="turn"><span class="body">${KP.avatar(w.outfit, "body")}</span></span><i class="spark" aria-hidden="true">✦</i><span class="sticker" aria-hidden="true" hidden></span><span class="tag">${esc(w.nick)}</span></button>`).join("")}
+      ${Object.entries(FLYERS).map(([k, art]) => `<i class="flyer" data-kind="${k}" hidden>${art}</i>`).join("")}
+      ${walkers.map(() => '<span class="bubble" aria-hidden="true" hidden></span>').join("")}</div>`;
+    const bubbles = scroller.querySelectorAll(".bubble");
     scroller.querySelectorAll(".walker").forEach((el, i) => {
       walkers[i].el = el;
       walkers[i].body = el.querySelector(".body");
-      walkers[i].bubble = el.querySelector(".bubble");
+      walkers[i].bubble = bubbles[i];
       walkers[i].sticker = el.querySelector(".sticker");
     });
 
@@ -195,6 +197,36 @@
       w.el.style.transform = `translate(${w.x.toFixed(1)}px, ${w.y.toFixed(1)}px) scale(${size.toFixed(3)})`;
       w.el.style.zIndex = Math.round(w.y);
       w.el.classList.toggle("flip", w.flip);
+      if (w.bubble.hidden) return;
+      // กล่องคำพูดอยู่ชั้นบนสุด และไม่ให้หลุดขอบสวน
+      const half = w.bubble.offsetWidth / 2 + 4;
+      const bx = Math.max(half, Math.min(WIDTH - half, w.x)), by = Math.max(w.bubble.offsetHeight + 6, w.y - 114 * size);
+      w.bubble.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px) translate(-50%, -100%)`;
+    }
+
+    // ---------- สุ่มพูด ----------
+    let deck = [], nextLine = 1;
+    function chatter() {
+      for (const w of walkers) {
+        if (w.sayUntil && clock >= w.sayUntil) {
+          w.sayUntil = 0;
+          w.bubble.hidden = true;
+        }
+      }
+      if (clock < nextLine) return;
+      nextLine = clock + rand(1.6, 3.4);
+      const talking = walkers.filter((w) => !w.bubble.hidden);
+      if (talking.length >= 4) return;
+      // เลือกคนที่อยู่ในจอก่อน และไม่ให้กล่องคำพูดซ้อนกัน
+      const free = walkers.filter((w) => w.bubble.hidden && w.sticker.hidden && !(w.job && w.job.kind === "chat")
+        && talking.every((t) => Math.abs(t.x - w.x) > 190 || Math.abs(t.y - w.y) > 56));
+      const near = free.filter((w) => w.x > scroller.scrollLeft + 40 && w.x < scroller.scrollLeft + scroller.clientWidth - 40);
+      const w = pickOne(near.length ? near : free);
+      if (!w) return;
+      if (!deck.length) deck = KP.LINES.slice().sort(() => Math.random() - 0.5);
+      w.bubble.textContent = deck.pop().replace(/\|/g, "\n");
+      w.bubble.hidden = false;
+      w.sayUntil = clock + 5;
     }
     function step(w, dt) {
       if (w.state !== "walk") {
@@ -268,6 +300,7 @@
     }
     function say(z) {
       z.crew.forEach((w, i) => {
+        w.sayUntil = 0;
         w.bubble.hidden = i !== z.turn % 2;
         w.bubble.textContent = z.talk[z.turn % z.talk.length];
         dress(w, i === z.turn % 2 ? "joy" : "happy");
@@ -279,7 +312,7 @@
       if (z.flyer) z.flyer.hidden = true;
       for (const w of z.crew) {
         w.job = null;
-        w.bubble.hidden = true;
+        if (z.kind === "chat") w.bubble.hidden = true;
         setState(w, "pose", rand(1.5, 2.5));
       }
       z.crew = [];
@@ -337,6 +370,7 @@
       last = now;
       clock += dt;
       zones.forEach((z) => runZone(z, dt));
+      chatter();
       for (const w of walkers) {
         step(w, dt);
         place(w);
@@ -355,6 +389,10 @@
       w.sticker.innerHTML = (from ? `<small>จาก ${esc(from)}</small>` : "") + KP.STICKERS[id].art;
       // คนที่ยืนชิดขอบบนให้สติกเกอร์เลื่อนลงมา จะได้ไม่หลุดกรอบ
       w.sticker.style.marginBottom = -Math.max(0, 178 - w.y) + "px";
+      if (w.sayUntil) {
+        w.sayUntil = 0;
+        w.bubble.hidden = true;
+      }
       w.sticker.hidden = false;
       clearTimeout(w.stickerTimer);
       w.stickerTimer = setTimeout(() => (w.sticker.hidden = true), 4500);

@@ -51,6 +51,23 @@
     ctx.fillText(text, x, y + h / 2 + 1);
   }
 
+  function speech(ctx, text, x, bottom) {
+    const rows = text.split("\n"), h = rows.length * 20 + 6;
+    ctx.font = '500 13px Mitr, "Leelawadee UI", Thonburi, sans-serif';
+    const w = Math.max(...rows.map((r) => ctx.measureText(r).width)) + 24;
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, bottom - h, w, h, 14);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    rows.forEach((r, i) => ctx.fillText(r, x, bottom - h + 14 + i * 20));
+  }
+
   // เก็บภาพ ณ วินาทีที่กด แล้วคืนฟังก์ชันวาด เพื่อเปิดปิดชื่อได้โดยไม่ต้องถ่ายใหม่
   async function shoot({ scroller, walkers }) {
     const W = scroller.clientWidth, H = scroller.clientHeight, left = scroller.scrollLeft;
@@ -67,11 +84,11 @@
       if (w.x < left - 90 || w.x > left + W + 90) continue;
       const copyCss = (el) => { const c = getComputedStyle(el); return { transform: c.transform, transformOrigin: c.transformOrigin }; };
       const at = new DOMMatrix(getComputedStyle(w.el).transform), body = copyCss(w.body), flip = w.flip, posing = w.state === "pose";
-      const gearEl = w.body.querySelector(".gear"), bubble = w.el.querySelector(".bubble");
+      const gearEl = w.body.querySelector(".gear");
       const gear = gearEl && { css: copyCss(gearEl), x: gearEl.offsetLeft, y: gearEl.offsetTop, w: gearEl.offsetWidth, h: gearEl.offsetHeight };
       const stuck = w.el.querySelector(".sticker:not([hidden]) svg"), giver = stuck && stuck.parentElement.querySelector("small");
       const mark = stuck && { x: stuck.parentElement.offsetLeft - 50, y: stuck.parentElement.offsetTop + stuck.parentElement.offsetHeight - 106, from: giver ? giver.textContent : "" };
-      const said = bubble.hidden ? "" : bubble.textContent, name = w.nick, mine = w.el.classList.contains("mine");
+      const name = w.nick, mine = w.el.classList.contains("mine");
       const img = Promise.all([toPicture(w.body.querySelector("svg"), 100, 111, zoom * 1.1), gear ? toPicture(gearEl.querySelector("svg"), gear.w, gear.h, zoom * 1.1) : null, stuck ? toPicture(stuck, 62, 64, zoom * 1.1) : null]);
       layers.push({
         z: Math.round(w.y), img,
@@ -101,13 +118,18 @@
             ctx.fillText("✦", 37, -88);
           }
           if (names) pill(ctx, name, 0, 5, 21, 13, mine ? "#ffd95a" : "#fffbf0e6");
-          if (said) pill(ctx, said, 0, -134, 26, 13, "#fff", true);
           if (mark) {
             ctx.drawImage(sticky, -31, mark.y - 64, 62, 64);
             if (names && mark.from) pill(ctx, mark.from, 0, mark.y - 84, 20, 12, "#fffbf0e6");
           }
         }
       });
+    }
+    const box = scroller.getBoundingClientRect();
+    for (const b of scroller.querySelectorAll(".bubble:not([hidden])")) {
+      const r = b.getBoundingClientRect(), text = b.textContent;
+      const x = r.left + r.width / 2 - box.left + left, bottom = r.bottom - box.top;
+      layers.push({ z: 1500, img: null, draw(ctx) { speech(ctx, text, x, bottom); } });
     }
     layers.sort((a, b) => a.z - b.z);
     const fonts = document.fonts ? Promise.all([document.fonts.load("600 40px Mitr", "สวน KP"), document.fonts.load("500 20px Mitr", "สวน KP")]).catch(() => {}) : null;
