@@ -16,19 +16,28 @@
   document.documentElement.classList.toggle("xmas", xmas);
   const santaHat = path("M50 58C52 14 96 -2 134 12C152 20 164 40 162 60L146 58C144 48 140 42 134 38L148 58Z", "#e5484d") + path("M44 52Q100 34 156 52L156 68Q100 52 44 68Z", "#fff") + circ(158, 66, 11, "#fff");
 
-  // [รหัส, ช่อง, ชื่อ, ราคา] ราคาต้องตรงกับ database/setup.sql
+  // [รหัส, ช่อง, ชื่อ, ราคา, ได้จากกาชาเท่านั้น] ต้องตรงกับ database/setup.sql
   const ITEMS = [
     ["h_short", "hair", "ผมสั้น", 0], ["h_bob", "hair", "ผมบ๊อบ", 0], ["h_twin", "hair", "มัดแกละ", 1500],
     ["h_bun", "hair", "ดังโงะคู่", 1800], ["h_curly", "hair", "ผมหยิก", 2200], ["h_spiky", "hair", "ผมตั้ง", 2200], ["h_long", "hair", "ผมยาว", 2600],
+    ["h_pony", "hair", "หางม้า", 2400], ["h_wave", "hair", "ผมลอนม่วง", 2800],
     ["c_tee", "cloth", "เสื้อยืด", 0], ["c_hoodie", "cloth", "ฮู้ดดี้", 1200], ["c_school", "cloth", "ชุดนักเรียน", 1800], ["c_rain", "cloth", "เสื้อกันฝน", 2000],
     ["c_suit", "cloth", "สูทวันสัมภาษณ์", 3000], ["c_hanbok", "cloth", "ฮันบก", 5000], ["c_wizard", "cloth", "ชุดจอมเวท", 6500], ["c_khaki", "cloth", "ชุดสีกากี", 9000],
+    ["c_sport", "cloth", "ชุดวอร์ม", 1400], ["c_overall", "cloth", "เอี๊ยมยีนส์", 1600], ["c_thai", "cloth", "ชุดไทยสไบ", 5500], ["c_hero", "cloth", "ฮีโร่ผ้าคลุม", 7000],
+    ["c_santa", "cloth", "ชุดซานต้า", 15000, true], ["c_royal", "cloth", "ชุดเจ้าชาย", 15000, true],
     ["t_none", "hat", "ไม่ใส่", 0], ["t_ribbon", "hat", "โบ", 800], ["t_beanie", "hat", "หมวกไหมพรม", 1000], ["t_beret", "hat", "เบเรต์", 1200],
     ["t_cat", "hat", "หูแมว", 1800], ["t_grad", "hat", "หมวกบัณฑิต", 3500], ["t_gat", "hat", "หมวกคัท", 4500], ["t_crown", "hat", "มงกุฎ", 10000],
+    ["t_straw", "hat", "หมวกฟาง", 1400], ["t_flower", "hat", "มงกุฎดอกไม้", 2200], ["t_phone", "hat", "หูฟัง", 2600], ["t_santa", "hat", "หมวกซานต้า", 3000], ["t_witch", "hat", "หมวกจอมเวท", 4000],
+    ["t_halo", "hat", "วงแหวนเทวดา", 15000, true],
     ["p_none", "pet", "ไม่มี", 0], ["p_chick", "pet", "ลูกเจี๊ยบ", 2000], ["p_slime", "pet", "สไลม์", 2500], ["p_cat", "pet", "แมวส้ม", 3000],
     ["p_shiba", "pet", "ชิบะ", 4000], ["p_tiger", "pet", "เสือน้อย", 8000], ["p_dragon", "pet", "มังกรน้อย", 12000],
+    ["p_rabbit", "pet", "กระต่าย", 2300], ["p_ghost", "pet", "ผีน้อย", 3200], ["p_penguin", "pet", "เพนกวิน", 3500], ["p_fox", "pet", "จิ้งจอก", 4500], ["p_panda", "pet", "แพนด้า", 6000],
+    ["p_unicorn", "pet", "ยูนิคอร์น", 15000, true],
     ["b_sky", "bg", "ท้องฟ้า", 0], ["b_class", "bg", "ห้องเรียน", 1500], ["b_sakura", "bg", "ซากุระ", 2500], ["b_city", "bg", "เมืองกลางคืน", 3500],
     ["b_palace", "bg", "พระราชวัง", 6000], ["b_space", "bg", "อวกาศ", 8000]
-  ].map(([id, slot, name, price]) => ({ id, slot, name, price }));
+  ].map(([id, slot, name, price, gacha = false]) => ({ id, slot, name, price, gacha }));
+  // ระดับความหายาก ใช้เกณฑ์เดียวกับ kp_gacha
+  const rarity = (it) => (it.gacha ? "SSR" : it.price > 5000 ? "SR" : it.price > 2500 ? "R" : "N");
   const START_OUTFIT = { hair: "h_short", cloth: "c_tee", hat: "t_none", pet: "p_none", bg: "b_sky" };
 
   // ---------- ผม: ชั้นหลังศีรษะ และชั้นหน้าศีรษะ ----------
@@ -42,7 +51,9 @@
     h_curly: [[44, 72, 18, 40, 98, 17, 48, 122, 15, 156, 72, 18, 160, 98, 17, 152, 122, 15].reduce((s, _, i, a) => (i % 3 ? s : s + circ(a[i], a[i + 1], a[i + 2], "#e8863c")), ""),
       [58, 58, 17, 78, 42, 18, 100, 37, 19, 122, 42, 18, 142, 58, 17].reduce((s, _, i, a) => (i % 3 ? s : s + circ(a[i], a[i + 1], a[i + 2], "#e8863c")), "") + line("M90 34Q100 27 108 34", "#ffc08a", 4)],
     h_spiky: ["", path("M48 96L36 70L52 66L44 38L68 46L72 18L92 36L108 12L118 36L142 20L138 48L162 44L150 68L166 74L152 96C148 86 144 80 138 73L124 82L112 70L98 83L80 70L66 84Z", "#4c8fe0") + line("M78 46L84 38", "#a3cbff", 5)],
-    h_long: [path("M46 76C30 130 34 172 50 184L150 184C166 172 170 130 154 76Z", "#f5c95c"), path(bangs, "#f5c95c") + shine("#ffeab0")]
+    h_long: [path("M46 76C30 130 34 172 50 184L150 184C166 172 170 130 154 76Z", "#f5c95c"), path(bangs, "#f5c95c") + shine("#ffeab0")],
+    h_pony: [path("M130 44C168 26 192 60 182 106C178 124 164 126 160 112C164 88 152 70 132 62Z", "#b5713f") + circ(141, 50, 9, "#5cc8f2"), path(bangs, "#b5713f") + shine("#dda071")],
+    h_wave: [path("M46 74C26 92 40 108 30 124C22 142 40 150 38 168C58 180 80 172 100 176C120 172 142 180 162 168C160 150 178 142 170 124C160 108 174 92 154 74Z", "#a78bea"), path(bangs, "#a78bea") + shine("#d6c6ff")]
   };
 
   // ---------- เสื้อผ้า ----------
@@ -58,7 +69,13 @@
     c_suit: legs("#38405f", "#251d33") + arms("#46507a") + path(torso, "#46507a") + path("M88 134L100 160L112 134Q100 138 88 134Z", "#fff") + path("M97 139L103 139L105 157L100 163L95 157Z", "#ff5d73", 'stroke-width="2"'),
     c_hanbok: arms("#fff0b8") + path("M80 150L56 196Q100 208 144 196L120 150Z", "#f0607f") + line("M84 162L72 196", "#c93d5e", 2) + line("M100 160L100 200", "#c93d5e", 2) + line("M116 162L128 196", "#c93d5e", 2) + path("M80 131Q100 137 120 131L122 156Q100 162 78 156Z", "#fff0b8") + line("M90 134L104 152L112 134", "#5c79d6", 4) + path("M102 150L96 180L104 180L108 152Z", "#5c79d6", 'stroke-width="2"'),
     c_wizard: arms("#7a5cd0") + path("M79 131Q100 137 121 131L142 198Q100 208 58 198Z", "#7a5cd0") + star(82, 178, 8, "#ffe27a") + star(118, 166, 6, "#ffe27a") + star(110, 190, 5, "#ffe27a") + path("M82 131Q100 146 118 131L114 143Q100 153 86 143Z", "#ffe27a"),
-    c_khaki: legs("#b08a52", "#3b2a20") + arms("#c9a366") + path(torso, "#c9a366") + path("M86 133L100 147L114 133Q100 138 86 133Z", "#dfbd84") + buttons("#ffe27a", [153, 162]) + line("M75 171Q100 178 125 171", "#3b2a20", 6) + box(95, 170, 10, 8, "#ffe27a", 2) + path("M84 152L95 152L95 162L84 162Z", "#d8b577", 'stroke-width="2"') + box(106, 150, 12, 3, "#e5484d") + box(106, 153, 12, 3, "#fff") + box(106, 156, 12, 3, "#3f5fa8") + line("M76 138L87 134", "#ffe27a", 5) + line("M124 138L113 134", "#ffe27a", 5)
+    c_khaki: legs("#b08a52", "#3b2a20") + arms("#c9a366") + path(torso, "#c9a366") + path("M86 133L100 147L114 133Q100 138 86 133Z", "#dfbd84") + buttons("#ffe27a", [153, 162]) + line("M75 171Q100 178 125 171", "#3b2a20", 6) + box(95, 170, 10, 8, "#ffe27a", 2) + path("M84 152L95 152L95 162L84 162Z", "#d8b577", 'stroke-width="2"') + box(106, 150, 12, 3, "#e5484d") + box(106, 153, 12, 3, "#fff") + box(106, 156, 12, 3, "#3f5fa8") + line("M76 138L87 134", "#ffe27a", 5) + line("M124 138L113 134", "#ffe27a", 5),
+    c_sport: legs("#3f5fa8", "#fff") + arms("#e5484d") + path(torso, "#e5484d") + line("M100 137L100 183", "#fff", 4) + line("M84 136L80 178", "#fff", 3) + line("M116 136L120 178", "#fff", 3) + line("M90 134Q100 142 110 134", "#fff", 5),
+    c_overall: legs("#4f7fc4", "#8a5a44") + arms("#ffe27a") + path(torso, "#ffe27a") + line("M87 134L88 152", INK, 9) + line("M113 134L112 152", INK, 9) + line("M87 134L88 152", "#4f7fc4", 5) + line("M113 134L112 152", "#4f7fc4", 5) + path("M84 149H116V165L126 181Q100 188 74 181L84 165Z", "#4f7fc4") + path("M92 158H108V168Q100 173 92 168Z", "#7ba3dd", 'stroke-width="2"') + circ(88, 153, 2.6, "#ffd43b", false) + circ(112, 153, 2.6, "#ffd43b", false),
+    c_thai: legs(SKIN, "#d9a02b") + arms(SKIN) + path("M78 152L69 194Q100 202 131 194L122 152Z", "#2f9e78") + line("M71 187Q100 195 129 187", "#ffd95a", 6) + line("M100 160L100 184", "#ffd95a", 4) + path("M80 133Q100 139 120 133L122 157Q100 163 78 157Z", "#ffd3e2") + path("M80 132L94 134L124 154L121 170Z", "#ff8fae") + line("M77 158Q100 165 123 158", "#ffd43b", 6) + circ(100, 162, 4, "#e5484d"),
+    c_hero: path("M78 134L50 194Q74 206 100 200Q126 206 150 194L122 134Z", "#e5484d") + legs("#3f5fa8", "#e5484d") + arms("#4f7fe0") + path(torso, "#4f7fe0") + star(100, 154, 13, "#ffd43b") + line("M75 173Q100 180 125 173", "#ffd43b", 6),
+    c_santa: legs("#c93348", "#3b2a20") + arms("#e5484d") + path("M79 131Q100 137 121 131L132 186Q100 195 68 186Z", "#e5484d") + line("M100 138L100 184", "#fff", 8) + line("M69 186Q100 195 131 186", INK, 13) + line("M69 186Q100 195 131 186", "#fff", 9) + line("M84 134Q100 142 116 134", "#fff", 8) + line("M74 165Q100 172 126 165", INK, 8) + path("M93 162H107V174H93Z", "#ffd43b", 'stroke-width="2"'),
+    c_royal: legs("#fff", "#3b2a20") + arms("#5b4bb5") + path("M79 131Q100 137 121 131L129 184Q100 192 71 184Z", "#5b4bb5") + line("M72 182Q100 190 128 182", "#ffd43b", 5) + line("M85 135L122 172", INK, 12) + line("M85 135L122 172", "#e5484d", 8) + buttons("#ffd43b", [146, 160, 174]) + line("M74 139L88 133", "#ffd43b", 7) + line("M126 139L112 133", "#ffd43b", 7) + star(113, 148, 7, "#ffe27a")
   };
 
   // ---------- หมวก ----------
@@ -70,7 +87,13 @@
     t_cat: path("M54 56L50 14L86 34Z", "#4a3f63") + path("M146 56L150 14L114 34Z", "#4a3f63") + path("M59 45L58 26L74 36Z", "#ffb3c4", 'stroke-width="1"') + path("M141 45L142 26L126 36Z", "#ffb3c4", 'stroke-width="1"'),
     t_grad: path("M62 44Q100 30 138 44L138 60Q100 44 62 60Z", "#38405f") + path("M100 8L166 32L100 54L34 32Z", "#46507a") + line("M100 31L152 40L152 64", "#ffd95a", 4) + circ(152, 68, 6, "#ffd95a"),
     t_gat: oval(100, 48, 74, 14, "#3a3348") + path("M72 46L78 4Q100 -2 122 4L128 46Q100 54 72 46Z", "#4b4260") + line("M73 40Q100 48 127 40", "#e5484d", 5),
-    t_crown: path("M60 54L52 12L78 32L100 4L122 32L148 12L140 54Q100 42 60 54Z", "#ffd43b") + circ(100, 34, 6, "#ff5d73") + circ(76, 40, 4, "#5cc8f2") + circ(124, 40, 4, "#5cc8f2")
+    t_crown: path("M60 54L52 12L78 32L100 4L122 32L148 12L140 54Q100 42 60 54Z", "#ffd43b") + circ(100, 34, 6, "#ff5d73") + circ(76, 40, 4, "#5cc8f2") + circ(124, 40, 4, "#5cc8f2"),
+    t_straw: oval(100, 52, 74, 14, "#f2cf7e") + path("M62 48C64 10 136 10 138 48Q100 58 62 48Z", "#f9e0a0") + line("M63 43Q100 54 137 43", "#e5484d", 7),
+    t_flower: line("M52 62Q100 28 148 62", "#4fae6d", 6) + [[56, 60, "#ff8fae"], [76, 47, "#fff"], [100, 41, "#ff5d73"], [124, 47, "#fff"], [144, 60, "#ff8fae"]].map(([x, y, c]) => circ(x, y, 11, c) + circ(x, y, 4, "#ffd43b", false)).join(""),
+    t_phone: line("M46 88C42 14 158 14 154 88", INK, 14) + line("M46 88C42 14 158 14 154 88", "#5cc8f2", 8) + oval(46, 94, 11, 18, "#ff7a96") + oval(154, 94, 11, 18, "#ff7a96"),
+    t_santa: santaHat,
+    t_witch: oval(100, 52, 70, 13, "#6a4cc0") + path("M64 47Q86 30 92 4Q108 -6 124 10Q112 12 117 24L136 47Q100 57 64 47Z", "#7a5cd0") + line("M66 45Q100 55 134 45", "#ffd43b", 6) + star(103, 27, 8, "#ffe27a"),
+    t_halo: `<ellipse cx="100" cy="16" rx="38" ry="10" fill="none" stroke="${INK}" stroke-width="13"/><ellipse cx="100" cy="16" rx="38" ry="10" fill="none" stroke="#ffe27a" stroke-width="7"/>` + star(146, 26, 7, "#fff3b0") + star(56, 28, 5, "#fff3b0")
   };
 
   // ---------- สัตว์เลี้ยง ----------
@@ -84,7 +107,13 @@
     p_cat: beast("#ffb35c", path("M148 164L147 146L161 156Z", "#ffb35c") + path("M184 164L185 146L171 156Z", "#ffb35c"), line("M166 156L166 162", "#d97a24")),
     p_shiba: beast("#e39a55", path("M149 163L150 147L162 156Z", "#e39a55") + path("M183 163L182 147L170 156Z", "#e39a55"), oval(166, 179, 11, 8, "#fff5e6", false) + circ(166, 175, 2.5, INK, false)),
     p_tiger: beast("#ffa53d", circ(150, 157, 7, "#ffa53d") + circ(182, 157, 7, "#ffa53d"), line("M160 156L160 161") + line("M166 155L166 162") + line("M172 156L172 161") + oval(166, 180, 9, 6, "#fff", false)),
-    p_dragon: path("M150 186L132 172L138 192Z", "#ffd95a") + path("M182 186L198 172L194 192Z", "#ffd95a") + beast("#6fd6c0", path("M153 158L150 144L162 154Z", "#ffd95a") + path("M179 158L182 144L170 154Z", "#ffd95a"), oval(166, 180, 10, 6, "#d9fff6", false))
+    p_dragon: path("M150 186L132 172L138 192Z", "#ffd95a") + path("M182 186L198 172L194 192Z", "#ffd95a") + beast("#6fd6c0", path("M153 158L150 144L162 154Z", "#ffd95a") + path("M179 158L182 144L170 154Z", "#ffd95a"), oval(166, 180, 10, 6, "#d9fff6", false)),
+    p_rabbit: beast("#fff", path("M158 160C146 150 148 140 155 141C162 143 165 151 164 158Z", "#fff") + path("M174 160C186 150 184 140 177 141C170 143 167 151 168 158Z", "#fff"), circ(153, 177, 3.5, "#ffb3c4", false) + circ(179, 177, 3.5, "#ffb3c4", false)),
+    p_ghost: path("M146 205V180C146 158 186 158 186 180V205L179 199L172 205L166 199L160 205L153 199Z", "#f1ecff") + eyes(166, 180) + smile(166, 186) + circ(152, 187, 3.5, "#ffb3c4", false) + circ(180, 187, 3.5, "#ffb3c4", false),
+    p_penguin: line("M147 184L140 194", INK, 7) + line("M185 184L192 194", INK, 7) + oval(158, 207, 7, 3.5, "#ff9a3c") + oval(174, 207, 7, 3.5, "#ff9a3c") + oval(166, 183, 21, 24, "#46507a") + oval(166, 190, 14, 15, "#fff", false) + oval(159, 176, 8, 8, "#fff", false) + oval(173, 176, 8, 8, "#fff", false) + eyes(166, 176, 7) + path("M161 181L171 181L166 187Z", "#ff9a3c", 'stroke-width="2"'),
+    p_fox: path("M178 200Q204 198 198 172Q184 176 180 190Z", "#ff8a4c") + beast("#ff8a4c", path("M148 165L146 143L163 156Z", "#ff8a4c") + path("M184 165L186 143L169 156Z", "#ff8a4c"), oval(166, 181, 13, 7, "#fff5e6", false) + circ(166, 176, 2.5, INK, false)),
+    p_panda: oval(166, 194, 18, 14, "#fff") + oval(154, 192, 6, 8, INK, false) + oval(178, 192, 6, 8, INK, false) + circ(150, 157, 7, INK) + circ(182, 157, 7, INK) + oval(166, 172, 21, 18, "#fff") + oval(157, 171, 6, 7, INK, false) + oval(175, 171, 6, 7, INK, false) + circ(158, 170, 2.4, "#fff", false) + circ(174, 170, 2.4, "#fff", false) + circ(166, 177, 2.4, INK, false) + smile(166, 180),
+    p_unicorn: path("M182 200Q202 196 194 176Q184 180 180 192Z", "#b79cf0") + beast("#fff", path("M151 163L149 149L160 156Z", "#fff") + path("M181 163L183 149L172 156Z", "#fff") + path("M161 157L166 138L171 157Z", "#ffd43b"), circ(148, 164, 6, "#ff9db1") + circ(145, 174, 6, "#b79cf0") + circ(148, 184, 5, "#8fd3ff") + circ(179, 178, 3.5, "#ffb3c4", false) + circ(157, 178, 3.5, "#ffb3c4", false))
   };
 
   // ---------- ฉากหลัง ----------
@@ -151,5 +180,5 @@
     return S("126 138 76 76", PET[item.id]);
   }
 
-  Object.assign(KP, { xmas, ITEMS, START_OUTFIT, avatar, monster, thumb, item: (id) => ITEMS.find((i) => i.id === id) });
+  Object.assign(KP, { xmas, rarity, ODDS: { N: 55, R: 30, SR: 10, SSR: 5 }, ITEMS, START_OUTFIT, avatar, monster, thumb, item: (id) => ITEMS.find((i) => i.id === id) });
 })();

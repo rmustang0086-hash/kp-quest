@@ -13,6 +13,7 @@
     bad_login: "ชื่อหรือ PIN ไม่ถูกต้อง", locked: "ใส่ PIN ผิดหลายครั้ง ลองใหม่ในอีก 10 นาที",
     network: "ต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง", server: "ฐานข้อมูลยังไม่พร้อม ลองใหม่อีกครั้ง",
     no_coins: "เหรียญยังไม่พอ", already_played: "รอบนี้ส่งคะแนนไปแล้ว", round_closed: "รอบนี้ปิดแล้ว รอเล่นรอบถัดไป",
+    no_draw: "เล่นครบ 3 รอบก่อน ถึงจะหมุนกาชาได้",
     slow_down: "ส่งสติกเกอร์เร็วไป พักแป๊บนึง", bad_sticker: "ส่งสติกเกอร์นี้ไม่ได้",
     no_player: "กรุณาเข้าสู่ระบบอีกครั้ง", bad_answers: "เกมมีเวอร์ชันใหม่ กรุณารีเฟรชหน้าเว็บ"
   };
@@ -26,6 +27,7 @@
   let period = "day";
   let board = null;
   let garden = null;
+  let prize = null;
   let quiz = null;
   let result = null;
   let busy = false;
@@ -92,7 +94,8 @@
           const text = { done: num(got), open: "เล่นได้", missed: "พลาดไป", wait: "รอเปิด" }[state];
           return `<li class="${state}"><b>${s.time}</b><span>${s.name.replace("รอบ", "")}</span><em>${text}</em></li>`;
         }).join("")}</ol>
-        <p class="hint">เล่นครบ 3 รอบ รับเพิ่ม 300 เหรียญ</p>
+        <p class="hint">เล่นครบ 3 รอบ รับ 300 เหรียญ และหมุนกาชา 1 ครั้ง</p>
+        <button class="btn ${me.draws ? "butter" : "plain"}" data-go="gacha">${me.draws ? `หมุนกาชาได้ ${me.draws} ครั้ง` : "ดูตู้กาชา"}</button>
       </section>
       <button class="link" data-do="logout">ออกจากระบบ</button>
     </main>${nav()}`;
@@ -224,6 +227,7 @@
           : `<p class="error" role="alert">ส่งคะแนนไม่สำเร็จ: ${esc(result.error)}</p>${waiting ? '<button class="btn sky" data-do="resend">ส่งคะแนนอีกครั้ง</button>' : ""}`}
         <ul class="recap">${result.correct.map((ok, i) => `<li class="${ok ? "ok" : "no"}"><b>${i + 1}</b>${esc(result.topics[i])}<em>${ok ? "ถูก" : "ผิด"}</em></li>`).join("")}</ul>
         <button class="btn pink big" data-go="${result.practice ? "home" : "board"}">${result.practice ? "กลับหน้าหลัก" : "ดูอันดับ"}</button>
+        ${!result.practice && result.state === "saved" && me.draws ? '<button class="btn butter" data-go="gacha">เล่นครบ 3 รอบแล้ว ไปหมุนกาชา</button>' : ""}
         <button class="btn mint" data-do="practice">ฝึกต่ออีกชุด</button>
       </section></main>${nav()}`;
   }
@@ -237,6 +241,7 @@
     if (trying) {
       action = has(trying)
         ? `<button class="btn mint" data-do="wear" ${busy ? "disabled" : ""}>ใส่${trying.price ? esc(trying.name) : "ชิ้นนี้"}</button>`
+        : trying.gacha ? `<p class="need">${esc(trying.name)} ได้จากกาชาเท่านั้น</p>`
         : me.coins >= trying.price
           ? `<button class="btn pink" data-do="buy" ${busy ? "disabled" : ""}>ซื้อ${esc(trying.name)} ${coin} ${num(trying.price)}</button>`
           : `<p class="need">${esc(trying.name)} ขาดอีก ${coin} ${num(trying.price - me.coins)}</p>`;
@@ -248,7 +253,7 @@
         const worn = me.outfit[it.slot] === it.id;
         return `<button data-item="${it.id}" class="${trying && trying.id === it.id ? "trying" : ""}">
           <span class="thumb">${KP.thumb(it)}</span><b>${esc(it.name)}</b>
-          <em>${worn ? "ใส่อยู่" : has(it) ? "มีแล้ว" : `${coin} ${num(it.price)}`}</em></button>`;
+          <em>${worn ? "ใส่อยู่" : has(it) ? "มีแล้ว" : it.gacha ? "กาชาเท่านั้น" : `${coin} ${num(it.price)}`}</em></button>`;
       }).join("")}</section></main>${nav()}`;
   }
   async function shopAction(kind) {
@@ -269,6 +274,54 @@
       if (fresh.ok) me = fresh;
     }
     if (screen === "shop") render(true);
+  }
+
+  // ---------- กาชา ----------
+  const MACHINE = `<svg viewBox="0 0 200 230" aria-hidden="true"><ellipse cx="100" cy="222" rx="76" ry="7" fill="#4a356030"/>
+    <g stroke="#4a3560" stroke-width="4" stroke-linejoin="round"><path d="M38 118H162L172 216H28Z" fill="#ff7a96"/><circle cx="100" cy="74" r="66" fill="#e9f8ff"/>
+    ${[[66, 100, "#ffd43b"], [98, 112, "#7be0c3"], [132, 100, "#b79cf0"], [80, 74, "#ff9db1"], [116, 76, "#5cc8f2"], [58, 70, "#7be0c3"], [142, 68, "#ffd43b"]].map(([x, y, c]) => `<g class="ball"><circle cx="${x}" cy="${y}" r="16" fill="#fff"/><path d="M${x - 16} ${y}a16 16 0 0 1 32 0Z" fill="${c}"/></g>`).join("")}
+    <path d="M30 116H170V132H30Z" fill="#ffd43b"/><circle cx="72" cy="166" r="19" fill="#fffbf0"/><path class="knob" d="M72 152V180" stroke-width="10" stroke-linecap="round"/><rect x="108" y="148" width="42" height="46" rx="8" fill="#4a3560"/></g>
+    <path d="M60 32Q78 16 98 18" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg>`;
+  function viewGacha() {
+    const it = prize && prize.item && KP.item(prize.item);
+    const tier = it && KP.rarity(it);
+    return `${topbar()}<main class="gacha"><h1>ตู้กาชา</h1>
+      <section class="panel machine ${busy ? "rolling" : ""}" aria-live="polite">${prize
+        ? `<div class="prize ${tier || "N"}">${it ? `<b class="tier">${tier}</b><div class="prize-look">${it.slot === "bg" ? KP.avatar({ ...me.outfit, bg: it.id }) : KP.avatar({ ...me.outfit, [it.slot]: it.id }, "body", "joy")}</div><h2>${esc(it.name)}</h2><p class="hint">ของใหม่เข้าตู้เสื้อผ้าแล้ว</p>` : `<div class="prize-look">${KP.avatar(me.outfit, "body", "joy")}</div><h2>${coin} +${num(prize.won)}</h2><p class="hint">มีของครบทุกชิ้นแล้ว รับเหรียญแทน</p>`}</div>`
+        : MACHINE}</section>
+      ${it && me.outfit[it.slot] !== it.id ? `<button class="btn mint" data-do="wearPrize" ${busy ? "disabled" : ""}>ใส่เลย</button>` : ""}
+      ${me.draws ? `<button class="btn pink big" data-do="draw" ${busy ? "disabled" : ""}>${busy ? "กำลังหมุน…" : `หมุนกาชา (เหลือ ${me.draws} ครั้ง)`}</button>`
+        : `<p class="center">${prize ? "พรุ่งนี้เล่นครบ 3 รอบ มาหมุนใหม่ได้" : "เล่นครบ 3 รอบในวันเดียว ได้หมุน 1 ครั้ง"}</p><button class="btn sky" data-go="home">กลับหน้าหลัก</button>`}
+      <section class="panel odds"><h3>โอกาสได้ของ</h3><ul>${Object.entries(KP.ODDS).map(([k, v]) => `<li><b class="tier ${k}">${k}</b>${v}%<small>${{ N: "ของทั่วไป", R: "ของดี", SR: "ของหรู", SSR: "มีแค่ในกาชา" }[k]}</small></li>`).join("")}</ul>
+        <p class="hint">ไม่ได้ของซ้ำกับที่มีอยู่ หมุนย้อนหลังได้ 7 วัน ใช้เหรียญซื้อรอบหมุนไม่ได้</p></section></main>${nav()}`;
+  }
+  async function draw() {
+    if (busy || !me.draws) return;
+    busy = true;
+    prize = null;
+    render();
+    const [r] = await Promise.all([api.gacha(), new Promise((ok) => setTimeout(ok, 1500))]);
+    busy = false;
+    if (r.ok) {
+      me = r;
+      prize = { item: r.item, won: r.won };
+    } else {
+      toast(message(r));
+      const fresh = await api.me();
+      if (fresh.ok) me = fresh;
+    }
+    if (screen === "gacha") render();
+  }
+  async function wearPrize() {
+    if (busy) return;
+    busy = true;
+    const r = await api.wear(prize.item);
+    busy = false;
+    if (r.ok) {
+      me = r;
+      toast("ใส่แล้ว ไปอวดในสวนได้เลย");
+    } else toast(message(r));
+    if (screen === "gacha") render(true);
   }
 
   // ---------- อันดับ ----------
@@ -370,7 +423,7 @@
   const VIEWS = {
     loading: () => '<main class="empty"><p>กำลังโหลด…</p></main>',
     offline: () => `<main class="empty"><p>${ERRORS.network}</p><button class="btn pink" data-do="retry">ลองใหม่</button></main>`,
-    login: viewLogin, home: viewHome, quiz: viewQuiz, result: viewResult, shop: viewShop, garden: viewGarden, board: viewBoard
+    login: viewLogin, home: viewHome, quiz: viewQuiz, result: viewResult, shop: viewShop, gacha: viewGacha, garden: viewGarden, board: viewBoard
   };
   let shownRound = "";
   function render(stay) {
@@ -382,6 +435,7 @@
   function go(name) {
     screen = name;
     trying = null;
+    if (!busy) prize = null;
     if (name === "board") loadBoard(period);
     render();
     if (name === "garden") loadGarden();
@@ -400,6 +454,7 @@
     play: startRound, practice: startPractice, next,
     leave() { go("home"); },
     music() { KP.music.toggle(); },
+    draw, wearPrize,
     findMe() { garden.findMe(); },
     closeCard() { garden.close(); showTarget(); },
     async snap() {

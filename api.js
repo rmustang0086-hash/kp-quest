@@ -56,6 +56,7 @@
     buy: (item) => rpc("kp_buy", { p_token: token(), p_item: item }),
     wear: (item) => rpc("kp_wear", { p_token: token(), p_item: item }),
     board: (period) => rpc("kp_board", { p_period: period }),
+    gacha: () => rpc("kp_gacha", { p_token: token() }),
     sendSticker: (to, id) => rpc("kp_sticker_send", { p_token: token(), p_to: to, p_sticker: id }),
     stickers: (after) => rpc("kp_sticker_feed", { p_token: token(), p_after: after }),
     logout: () => store.del(TOKEN)
@@ -64,8 +65,10 @@
   // ---------- ในเครื่อง ----------
   const LOCAL = "kp_local";
   const load = () => store.get(LOCAL, null);
+  const drawDays = (p) => [...new Set(p.results.map((r) => r.day))]
+    .filter((d) => p.results.filter((r) => r.day === d).length === 3 && !(p.draws || []).includes(d) && Date.now() - Date.parse(d) < 8 * 86400000);
   const profile = (p) => ({
-    ok: true, nick: p.nick, coins: p.coins, owned: p.owned, outfit: p.outfit,
+    ok: true, nick: p.nick, coins: p.coins, owned: p.owned, outfit: p.outfit, draws: drawDays(p).length,
     total: sum(p.results.map((r) => r.score)),
     played: Object.fromEntries(p.results.slice(-9).map((r) => [r.round, r.score]))
   });
@@ -96,7 +99,7 @@
     }),
     buy: change((p, id) => {
       const item = KP.item(id);
-      if (!item) return { error: "no_item" };
+      if (!item || item.gacha) return { error: "no_item" };
       if (!item.price || p.owned.includes(id)) return {};
       if (p.coins < item.price) return { error: "no_coins" };
       p.coins -= item.price;
@@ -118,6 +121,20 @@
         rows: rows.length ? [{ nick: p.nick, outfit: p.outfit, score: sum(rows.map((r) => r.score)), correct: sum(rows.map((r) => r.correct)) }] : []
       };
     },
+    gacha: change((p) => {
+      const day = drawDays(p)[0];
+      if (!day) return { error: "no_draw" };
+      const left = KP.ITEMS.filter((it) => it.price > 0 && !p.owned.includes(it.id));
+      p.draws = [...(p.draws || []), day];
+      if (!left.length) {
+        p.coins += 1500;
+        return { item: null, won: 1500 };
+      }
+      const weight = (it) => KP.ODDS[KP.rarity(it)] / left.filter((x) => KP.rarity(x) === KP.rarity(it)).length;
+      const best = left.map((it) => [-Math.log(1 - Math.random()) / weight(it), it]).sort((a, b) => a[0] - b[0])[0][1];
+      p.owned.push(best.id);
+      return { item: best.id, won: 0 };
+    }),
     sendSticker: async () => ({ ok: true }),
     stickers: async () => ({ ok: true, rows: [] }),
     logout: () => store.del(LOCAL)
