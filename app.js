@@ -24,6 +24,7 @@
   let trying = null;
   let period = "day";
   let board = null;
+  let garden = null;
   let quiz = null;
   let result = null;
   let busy = false;
@@ -41,7 +42,7 @@
   const topbar = () => `<header class="top">
     <div class="who"><span class="face">${KP.avatar(me.outfit, "head")}</span><b>${esc(me.nick)}</b></div>
     <div class="money" aria-label="เหรียญ ${num(me.coins)}">${coin}<b>${num(me.coins)}</b></div></header>`;
-  const nav = () => `<nav class="nav">${[["home", "หน้าหลัก"], ["shop", "ห้องแต่งตัว"], ["board", "อันดับ"]]
+  const nav = () => `<nav class="nav">${[["home", "หน้าหลัก"], ["shop", "แต่งตัว"], ["garden", "สวน"], ["board", "อันดับ"]]
     .map(([k, t]) => `<button data-go="${k}" ${screen === k ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`;
 
   // ---------- เข้าเล่น ----------
@@ -294,11 +295,34 @@
     if (screen === "board") render(true);
   }
 
+  // ---------- สวนโชว์ชุด ----------
+  function viewGarden() {
+    return `${topbar()}<main class="garden"><section class="garden-frame">
+      <div class="garden-view" tabindex="0" role="group" aria-label="สวน เลื่อนซ้ายขวาเพื่อดูรอบๆ"><p class="garden-wait">กำลังเปิดประตูสวน…</p></div>
+      <button class="find-me" data-do="findMe" hidden>หาตัวฉัน</button>
+      <div class="garden-card" aria-live="polite" hidden></div></section>
+      <p class="hint center">แตะใครก็ได้เพื่อดูชุด เลื่อนซ้ายขวาเพื่อเดินดูรอบสวน</p></main>${nav()}`;
+  }
+  async function loadGarden() {
+    garden = null;
+    const r = await api.board("all");
+    const frame = document.querySelector(".garden-frame");
+    if (screen !== "garden" || !frame) return;
+    if (!r.ok) {
+      frame.querySelector(".garden-view").innerHTML = `<div class="garden-wait"><p>${esc(message(r))}</p><button class="btn sky" data-go="garden">ลองใหม่</button></div>`;
+      return;
+    }
+    // ใส่ตัวเราด้วยเสมอ แม้ยังไม่มีคะแนน
+    const others = r.rows.filter((p) => p.nick !== me.nick);
+    garden = KP.garden.mount(frame, [...others, { nick: me.nick, outfit: me.outfit }], me.nick);
+    frame.querySelector(".find-me").hidden = false;
+  }
+
   // ---------- แสดงผลและเหตุการณ์ ----------
   const VIEWS = {
     loading: () => '<main class="empty"><p>กำลังโหลด…</p></main>',
     offline: () => `<main class="empty"><p>${ERRORS.network}</p><button class="btn pink" data-do="retry">ลองใหม่</button></main>`,
-    login: viewLogin, home: viewHome, quiz: viewQuiz, result: viewResult, shop: viewShop, board: viewBoard
+    login: viewLogin, home: viewHome, quiz: viewQuiz, result: viewResult, shop: viewShop, garden: viewGarden, board: viewBoard
   };
   let shownRound = "";
   function render(stay) {
@@ -311,6 +335,7 @@
     trying = null;
     if (name === "board") loadBoard(period);
     render();
+    if (name === "garden") loadGarden();
   }
   async function enter() {
     const r = await api.me();
@@ -325,6 +350,8 @@
     mode() { mode = mode === "register" ? "login" : "register"; render(); },
     play: startRound, practice: startPractice, next,
     leave() { go("home"); },
+    findMe() { garden.findMe(); },
+    closeCard() { garden.close(); },
     wear() { shopAction("wear"); },
     buy() { shopAction("buy"); },
     retry() { go("loading"); enter(); },
@@ -348,6 +375,7 @@
     else if (d.slot) { slotTab = d.slot; trying = null; render(true); }
     else if (d.item) { const it = KP.item(d.item); trying = me.outfit[it.slot] === it.id ? null : it; render(true); }
     else if (d.period) loadBoard(d.period);
+    else if (d.walker) garden.show(Number(d.walker));
   });
   app.addEventListener("submit", async (e) => {
     e.preventDefault();

@@ -42,7 +42,7 @@
   // ---------- เสื้อผ้า ----------
   const torso = "M80 131Q100 137 120 131L127 180Q100 188 73 180Z";
   const arms = (c) => ["M80 141L65 160", "M120 141L135 160"].map((d) => line(d, INK, 19) + line(d, c, 13)).join("") + circ(62, 164, 7, SKIN) + circ(138, 164, 7, SKIN);
-  const legs = (c, shoe) => path("M83 174L83 198L97 198L97 174Z", c) + path("M103 174L103 198L117 198L117 174Z", c) + path("M78 205Q78 195 90 195L98 195L98 205Z", shoe) + path("M122 205Q122 195 110 195L102 195L102 205Z", shoe);
+  const legs = (c, shoe) => `<g class="leg-a">${path("M83 174L83 198L97 198L97 174Z", c) + path("M78 205Q78 195 90 195L98 195L98 205Z", shoe)}</g><g class="leg-b">${path("M103 174L103 198L117 198L117 174Z", c) + path("M122 205Q122 195 110 195L102 195L102 205Z", shoe)}</g>`;
   const buttons = (c, ys) => ys.map((y) => circ(100, y, 2.4, c, false)).join("");
   const CLOTH = {
     c_tee: legs("#5b7fc7", "#fff") + arms("#7be0c3") + path(torso, "#7be0c3") + star(100, 158, 10, "#fff"),
@@ -106,7 +106,7 @@
     return oval(100, 206, 42, 7, "#4a356030", false) + hair[0] + known(CLOTH, o.cloth, "c_tee") +
       circ(50, 100, 9, SKIN) + circ(150, 100, 9, SKIN) + oval(100, 90, 52, 46, SKIN) +
       oval(67, 113, 8, 5, "#ffb0b0", false) + oval(133, 113, 8, 5, "#ffb0b0", false) +
-      (FACES[face] || FACES.happy) + hair[1] + known(HAT, o.hat, "t_none") + known(PET, o.pet, "p_none");
+      (FACES[face] || FACES.happy) + hair[1] + known(HAT, o.hat, "t_none") + `<g class="pet">${known(PET, o.pet, "p_none")}</g>`;
   }
   // mode: full = มีฉากหลัง, body = ตัวละครอย่างเดียว, head = เฉพาะหัวสำหรับกระดานอันดับ
   function avatar(outfit, mode = "full", face = "happy") {
