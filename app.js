@@ -300,7 +300,14 @@
     return `${topbar()}<main class="garden"><section class="garden-frame">
       <div class="garden-view" tabindex="0" role="group" aria-label="สวน เลื่อนซ้ายขวาเพื่อดูรอบๆ"><p class="garden-wait">กำลังเปิดประตูสวน…</p></div>
       <button class="find-me" data-do="findMe" hidden>หาตัวฉัน</button>
+      <button class="snap" data-do="snap" hidden><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M3 7H8L10 3H18L20 7H25V21H3Z" fill="#fff" stroke="#4a3560" stroke-width="2.5" stroke-linejoin="round"/><circle cx="14" cy="13.5" r="4.5" fill="#5cc8f2" stroke="#4a3560" stroke-width="2.5"/></svg>ถ่ายรูป</button>
       <div class="garden-card" aria-live="polite" hidden></div></section>
+      <dialog class="photo" aria-label="รูปถ่าย"><img alt="รูปสวนที่ถ่ายไว้">
+        <label class="names"><input type="checkbox" name="names" checked>แสดงชื่อในรูป</label>
+        <button class="btn pink" data-do="sharePhoto" hidden>แชร์รูป</button>
+        <button class="btn sky" data-do="savePhoto">บันทึกรูป</button>
+        <p class="hint center">ถ้ากดบันทึกแล้วไม่ได้รูป ให้แตะรูปค้างไว้</p>
+        <button class="link" data-do="closePhoto">ปิด</button></dialog>
       <p class="hint center">แตะใครก็ได้เพื่อดูชุด เลื่อนซ้ายขวาเพื่อเดินดูรอบสวน</p></main>${nav()}`;
   }
   async function loadGarden() {
@@ -315,7 +322,7 @@
     // ใส่ตัวเราด้วยเสมอ แม้ยังไม่มีคะแนน
     const others = r.rows.filter((p) => p.nick !== me.nick);
     garden = KP.garden.mount(frame, [...others, { nick: me.nick, outfit: me.outfit }], me.nick);
-    frame.querySelector(".find-me").hidden = false;
+    frame.querySelector(".find-me").hidden = frame.querySelector(".snap").hidden = false;
   }
 
   // ---------- แสดงผลและเหตุการณ์ ----------
@@ -352,6 +359,19 @@
     leave() { go("home"); },
     findMe() { garden.findMe(); },
     closeCard() { garden.close(); },
+    async snap() {
+      if (busy) return;
+      busy = true;
+      const frame = document.querySelector(".garden-frame");
+      frame.classList.add("flash");
+      try { await KP.photo.open(document.querySelector(".photo"), garden.scene); }
+      catch { toast("ถ่ายรูปไม่สำเร็จ ลองใหม่อีกครั้ง"); }
+      busy = false;
+      frame.classList.remove("flash");
+    },
+    async sharePhoto() { if (!(await KP.photo.share())) { document.querySelector(".photo").close(); toast("แชร์ไม่ได้ ลองกดบันทึกรูปแทน"); } },
+    savePhoto() { KP.photo.save(); },
+    closePhoto() { document.querySelector(".photo").close(); },
     wear() { shopAction("wear"); },
     buy() { shopAction("buy"); },
     retry() { go("loading"); enter(); },
@@ -377,6 +397,7 @@
     else if (d.period) loadBoard(d.period);
     else if (d.walker) garden.show(Number(d.walker));
   });
+  app.addEventListener("change", (e) => { if (e.target.name === "names") KP.photo.redraw(e.target.closest("dialog")); });
   app.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (busy) return;

@@ -102,6 +102,7 @@
   const FACES = {
     happy: oval(80, 100, 7, 10, INK, false) + oval(120, 100, 7, 10, INK, false) + circ(83, 95, 3, "#fff", false) + circ(123, 95, 3, "#fff", false) + line("M94 114Q100 120 106 114"),
     joy: line("M72 102Q80 92 88 102", INK, 4) + line("M112 102Q120 92 128 102", INK, 4) + path("M91 111Q100 128 109 111Z", "#ff5d73"),
+    silly: line("M72 100L88 92M72 92L88 100", INK, 4) + oval(120, 98, 9, 11, "#fff") + circ(122, 100, 4, INK, false) + path("M90 110Q100 120 112 109Z", INK) + path("M98 115Q98 129 105 129Q112 128 109 113Z", "#ff7a96", 'stroke-width="2"'),
     sad: oval(80, 101, 6, 8, INK, false) + oval(120, 101, 6, 8, INK, false) + line("M70 88L86 91") + line("M130 88L114 91") + line("M94 119Q100 113 106 119") + path("M132 106Q138 116 132 118Q126 116 132 106Z", "#8fd3ff", 'stroke-width="2"')
   };
 

@@ -178,6 +178,27 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
 .card-info b { font-weight: 500; }
 .card-close { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; font-size: 1.6rem; line-height: 1; }
 
+.gear { position: absolute; left: 13px; top: 29px; width: 36px; height: 60px; transform-origin: 18px 56px; transform: rotate(-60deg); }
+.walker .body { position: relative; }
+.flyer { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; pointer-events: none; }
+.flyer[hidden], .bubble[hidden] { display: none; }
+.bubble { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); padding: 1px 10px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; font: 500 .82rem/1.6 var(--game); white-space: nowrap; }
+.sitting .body { transform: translateY(5px); }
+.sitting .leg-a, .sitting .leg-b { transform: scaleY(.62); transform-origin: 0 174px; }
+.silly-flip .body, .silly-spin .body { transform-origin: 50% 54%; }
+.silly-flip .body { transform: rotate(180deg); }
+.snap { position: absolute; z-index: 1; bottom: 10px; left: 10px; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 4px 14px; border: 3px solid var(--ink); border-radius: 99px; background: #ff9db1; font-weight: 500; }
+.snap[hidden], .find-me[hidden] { display: none; }
+.snap svg { width: 26px; height: 22px; }
+.flash::before { content: ""; position: absolute; z-index: 3; inset: 0; background: #fffc; pointer-events: none; }
+.photo { width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 14px; border: 3px solid var(--ink); border-radius: 22px; background: var(--cream); color: var(--ink); }
+.photo[open] { display: grid; gap: 10px; }
+.photo::backdrop { background: #2a1d3bb3; }
+.photo img { display: block; max-width: 100%; max-height: 52vh; margin: 0 auto; border: 2px solid var(--ink); border-radius: 10px; }
+.photo .names { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; }
+.photo .names input { width: 24px; height: 24px; min-height: 0; accent-color: var(--ink); }
+.photo [hidden] { display: none; }
+
 /* ธีมคริสต์มาส: คลาส xmas ใส่โดย avatar.js ตามวันที่ */
 .prop { position: absolute; pointer-events: none; }
 .xmas { --snow: radial-gradient(circle at 20% 15%, #fff 2.5px, transparent 3.5px), radial-gradient(circle at 70% 35%, #fff 3.5px, transparent 4.5px), radial-gradient(circle at 42% 62%, #fff 2px, transparent 3px), radial-gradient(circle at 88% 82%, #fff 3px, transparent 4px), radial-gradient(circle at 10% 90%, #fff 3px, transparent 4px); }
@@ -195,6 +216,11 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
 
 @media (prefers-reduced-motion: no-preference) {
   .xmas body::before, .xmas .stage::after, .xmas .scene::after, .xmas .arena::after, .xmas .garden-frame::after { animation: snow 9s linear infinite; }
+  .silly-spin .body { animation: spin .7s linear infinite; }
+  .silly-flip .body { animation: headstand .9s ease-in-out infinite; }
+  .silly-dance .body { animation: dance .8s ease-in-out infinite; }
+  .silly-dance .leg-a { animation: lift .4s ease-in-out infinite; }
+  .silly-jelly .body { animation: jelly .6s ease-in-out infinite; }
   .bulb { animation: glow 1.6s ease-in-out infinite; }
   .walking .body { animation: waddle .56s ease-in-out infinite; }
   .walking .leg-a { animation: lift .56s ease-in-out infinite; }
@@ -208,6 +234,10 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
   .lose .boss svg { animation: strike-left .5s; }
   .pop { animation: pop .45s cubic-bezier(.2, 1.6, .4, 1); }
 }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes headstand { 0%, 100% { transform: rotate(172deg); } 50% { transform: rotate(188deg); } }
+@keyframes dance { 0%, 100% { transform: translateX(-12px) rotate(-12deg); } 50% { transform: translateX(12px) rotate(12deg); } }
+@keyframes jelly { 0%, 100% { transform: scale(1.18, .8); } 50% { transform: scale(.84, 1.15); } }
 @keyframes snow { to { transform: translateY(160px); } }
 @keyframes glow { 50% { opacity: .45; } }
 @keyframes waddle { 25% { transform: translateY(-3px) rotate(-3deg); } 50% { transform: none; } 75% { transform: translateY(-3px) rotate(3deg); } }
