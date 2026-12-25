@@ -225,17 +225,44 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
 .photo .names input { width: 24px; height: 24px; min-height: 0; accent-color: var(--ink); }
 .photo [hidden] { display: none; }
 
-/* สัตว์เลี้ยงที่มีท่าของตัวเอง: มังกรลอยอยู่เสมอ กระต่ายหันข้างแล้วกระโดดเมื่อเดิน */
+/* สัตว์เลี้ยง: จุดหมุนของแต่ละชิ้น หน่วยเป็นพิกัดในภาพ ต้องตรงกับที่วาดใน avatar.js */
+.pet-run, .walking .pet-sit { display: none; }
+.walking .pet-run { display: inline; }
 .pet .pet-fly { transform: translate(-4px, -24px); }
+.pet .pet-float { transform: translateY(-9px); }
 .pet-wing-a { transform-origin: 153px 188px; }
 .pet-wing-b { transform-origin: 179px 188px; }
-.pet-run { display: none; }
-.walking .pet-run { display: inline; }
-.walking .pet-sit { display: none; }
 .pet-hop { transform-origin: 162px 206px; }
 .pet-hind { transform-origin: 147px 197px; }
 .pet-fore { transform-origin: 170px 200px; }
 .pet-ears { transform-origin: 183px 168px; }
+.pet-head { transform-origin: 166px 186px; }
+.pet-tail { transform-origin: 143px 187px; }
+.pet-tail-s { transform-origin: 180px 200px; }
+.pet-l1 { transform-origin: 147px 194px; }
+.pet-l2 { transform-origin: 169px 194px; }
+.pet-l3 { transform-origin: 153px 194px; }
+.pet-l4 { transform-origin: 174px 194px; }
+.pet-arm-l { transform-origin: 149px 184px; }
+.pet-arm-r { transform-origin: 183px 184px; }
+.pet-gait, .pet-goo, .pet-leap, .pet-waddle, .pet-peck, .pet-bot, .pet-float { transform-origin: 166px 206px; }
+.pet-roll { transform-origin: 166px 185px; }
+.pet-ball { transform-origin: 166px 185px; }
+.pet-throat { transform-origin: 166px 197px; }
+.pet-ear-l { transform-origin: 156px 170px; }
+.pet-ear-r { transform-origin: 176px 170px; }
+.pet-trunk { transform-origin: 166px 176px; }
+.pet-bulb { transform-origin: 166px 158px; }
+.pet-blink { transform-origin: 166px 169px; }
+.pet-flame { transform-origin: 164px 200px; }
+/* --t คือเวลาก้าวขาหนึ่งข้าง ยิ่งน้อยยิ่งเร็ว */
+.pet { --t: .26s; }
+.p_tiger { --t: .42s; }
+.p_koala, .p_elephant { --t: .55s; }
+.p_hippo { --t: .4s; }
+.p_pig { --t: .17s; }
+.p_hamster { --t: .11s; }
+.p_fox, .p_unicorn { --t: .24s; }
 
 /* ธีมคริสต์มาส: คลาส xmas ใส่โดย avatar.js ตามวันที่ */
 .prop { position: absolute; pointer-events: none; }
@@ -267,16 +294,65 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
   .walking .body { animation: waddle .56s ease-in-out infinite; }
   .walking .leg-a { animation: lift .56s ease-in-out infinite; }
   .walking .leg-b { animation: lift .56s -.28s ease-in-out infinite; }
-  .walking .pet { animation: lift .4s ease-in-out infinite; }
-  .walking .pet.p_dragon, .walking .pet.p_rabbit { animation: none; }
+  /* ท่าตอนหยุด */
   .pet .pet-fly { animation: fly 1.8s ease-in-out infinite; }
   .pet .pet-wing-a { animation: flap-a .36s ease-in-out infinite alternate; }
   .pet .pet-wing-b { animation: flap-b .36s ease-in-out infinite alternate; }
+  .p_phoenix .pet-wing-a { animation-name: wing-a; }
+  .p_phoenix .pet-wing-b { animation-name: wing-b; }
+  .pet .pet-flame { animation: flame .3s ease-in-out infinite alternate; }
+  .pet .pet-float { animation: float 2.6s ease-in-out infinite; }
+  .pet .pet-goo { animation: goo 1.5s ease-in-out infinite; }
+  .pet .pet-throat { animation: puff 1.1s ease-in-out infinite alternate; }
+  .pet .pet-tail-s { animation: sway 1.3s ease-in-out infinite alternate; }
+  .pet .pet-sit .pet-head, .pet .pet-roll .pet-head { animation: tilt 4s ease-in-out infinite; }
+  .pet .pet-neck { animation: peek 5s ease-in-out infinite; }
+  .pet .pet-peck { animation: peck 3s ease-in-out infinite; }
+  .pet .pet-trunk { animation: sway 1.4s ease-in-out infinite alternate; }
+  .pet .pet-ear-l { animation: fan 1.1s ease-in-out infinite alternate; }
+  .pet .pet-ear-r { animation: fan 1.1s ease-in-out infinite alternate; }
+  .pet .pet-blink { animation: blink 3.2s linear infinite; }
+  .pet .pet-bulb { animation: sway .5s steps(2) infinite alternate; }
+  .p_penguin .pet-arm-l, .p_robot .pet-arm-l { animation: arm-l 1.1s ease-in-out infinite alternate; }
+  .p_penguin .pet-arm-r, .p_robot .pet-arm-r { animation: arm-r 1.1s ease-in-out infinite alternate; }
+  .p_shiba .pet-tail-s { animation-duration: .18s; }
+  .p_pig .pet-sit .pet-head { animation: sniff 1.6s ease-in-out infinite; }
+  .p_hamster .pet-sit .pet-head { animation: nibble .22s ease-in-out infinite alternate; }
+  .p_hippo .pet-sit { animation: wobble 1.2s ease-in-out infinite; transform-origin: 166px 206px; }
+  .p_koala .pet-sit .pet-head { animation: doze 4.5s ease-in-out infinite; }
+  .p_unicorn .pet-sit .pet-head { animation: toss 2.8s ease-in-out infinite; }
+  /* ท่าเดิน */
   .walking .pet-wing-a, .walking .pet-wing-b { animation-duration: .22s; }
   .walking .pet-hop { animation: bunny .66s linear infinite; }
   .walking .pet-hind { animation: bunny-hind .66s ease-in-out infinite; }
   .walking .pet-fore { animation: bunny-fore .66s ease-in-out infinite; }
   .walking .pet-ears { animation: bunny-ears .66s ease-in-out infinite; }
+  .walking .pet-l1, .walking .pet-l4 { animation: stride var(--t) ease-in-out infinite alternate; }
+  .walking .pet-l2, .walking .pet-l3 { animation: stride var(--t) ease-in-out infinite alternate-reverse; }
+  .walking .pet-gait { animation: trot var(--t) ease-in-out infinite; }
+  .walking .pet-tail { animation: sway calc(var(--t) * 2) ease-in-out infinite alternate; }
+  .walking .p_shiba .pet-tail { animation-duration: .15s; }
+  .walking .p_hippo .pet-gait, .walking .p_elephant .pet-gait { animation: stomp var(--t) ease-in-out infinite; }
+  .walking .p_koala .pet-gait { animation: lumber calc(var(--t) * 2) ease-in-out infinite; }
+  .walking .p_fox .pet-gait, .walking .p_unicorn .pet-gait { animation: gallop calc(var(--t) * 2) ease-in-out infinite; }
+  .walking .p_fox .pet-l3, .walking .p_unicorn .pet-l3 { animation-direction: alternate; }
+  .walking .p_fox .pet-l4, .walking .p_unicorn .pet-l4 { animation-direction: alternate-reverse; }
+  .walking .p_hamster .pet-gait { animation: none; }
+  .walking .pet-ball { animation: spin 1.1s linear infinite; }
+  .walking .pet-roll { animation: tumble 1.3s linear infinite; }
+  .walking .pet-roll .pet-head { animation: none; }
+  .walking .pet-leap { animation: leap .84s ease-in-out infinite; }
+  .walking .pet-goo { animation: ooze .72s ease-in-out infinite; }
+  .walking .pet-float { animation: glide 1.4s ease-in-out infinite; }
+  .walking .pet-waddle { animation: penguin .56s ease-in-out infinite; }
+  .walking .p_penguin .pet-arm-l, .walking .p_penguin .pet-arm-r { animation-duration: .28s; }
+  .walking .pet-peck { animation: scurry .3s ease-in-out infinite; }
+  .walking .p_chick .pet-arm-l { animation: arm-l .15s ease-in-out infinite alternate; }
+  .walking .p_chick .pet-arm-r { animation: arm-r .15s ease-in-out infinite alternate; }
+  .walking .pet-bot { animation: robot .8s steps(1) infinite; }
+  .walking .pet-neck { animation: neck 1s ease-in-out infinite; }
+  .walking .pet-t1 { animation: crawl 1s ease-in-out infinite; }
+  .walking .pet-t2 { animation: crawl 1s -.5s ease-in-out infinite; }
   .posing .body { animation: hop .6s ease-out 2; }
   .posing .spark { animation: twinkle .7s ease-in-out infinite; }
   .home .stage svg + svg, .hero svg { animation: bob 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
@@ -302,6 +378,39 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
 @keyframes bunny-hind { 0%, 84%, 100% { transform: none; } 25%, 45% { transform: rotate(48deg); } 70% { transform: rotate(-14deg); } }
 @keyframes bunny-fore { 0%, 84%, 100% { transform: none; } 30% { transform: rotate(-34deg); } 60% { transform: rotate(18deg); } }
 @keyframes bunny-ears { 0%, 100% { transform: rotate(6deg); } 30% { transform: rotate(-18deg); } 72% { transform: rotate(16deg); } }
+@keyframes wing-a { from { transform: rotate(12deg); } to { transform: rotate(-20deg); } }
+@keyframes wing-b { from { transform: rotate(-12deg); } to { transform: rotate(20deg); } }
+@keyframes flame { from { transform: scale(.92, .8); } to { transform: scale(1.05, 1.15); } }
+@keyframes float { 0%, 100% { transform: translate(-2px, -7px) rotate(-4deg); } 50% { transform: translate(2px, -15px) rotate(4deg); } }
+@keyframes glide { 0%, 100% { transform: translate(-1px, -11px) rotate(9deg); } 50% { transform: translate(1px, -19px) rotate(15deg); } }
+@keyframes goo { 0%, 100% { transform: none; } 50% { transform: scale(1.08, .88); } }
+@keyframes ooze { 0%, 100% { transform: scale(1.12, .74); } 35% { transform: translateY(-9px) scale(.88, 1.12); } 60% { transform: translateY(-4px) scale(.95, 1.05); } }
+@keyframes puff { from { transform: scale(.85); } to { transform: scale(1.2); } }
+@keyframes sway { from { transform: rotate(-11deg); } to { transform: rotate(13deg); } }
+@keyframes tilt { 0%, 45%, 100% { transform: none; } 55%, 75% { transform: rotate(9deg); } 85% { transform: rotate(-5deg); } }
+@keyframes toss { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(2px) rotate(8deg); } 82% { transform: translateY(-3px) rotate(-10deg); } }
+@keyframes doze { 0%, 20% { transform: none; } 70% { transform: translateY(5px) rotate(9deg); } 78% { transform: translateY(-1px); } 100% { transform: none; } }
+@keyframes sniff { 0%, 50%, 100% { transform: none; } 60%, 80% { transform: translateY(-2.5px); } 70%, 90% { transform: translateY(1px); } }
+@keyframes nibble { from { transform: none; } to { transform: translateY(1.8px) scale(1.02, .97); } }
+@keyframes wobble { 0%, 100% { transform: none; } 30% { transform: scale(1.06, .92); } 60% { transform: scale(.96, 1.05); } }
+@keyframes peek { 0%, 50%, 100% { transform: none; } 58%, 72% { transform: translate(13px, 6px); } 82% { transform: translate(-1px, -1px); } }
+@keyframes neck { 0%, 100% { transform: none; } 50% { transform: translate(-1px, 3px); } }
+@keyframes crawl { 0%, 100% { transform: translateX(5px); } 25% { transform: translateY(-4px); } 50% { transform: translateX(-5px); } }
+@keyframes peck { 0%, 62%, 100% { transform: none; } 70%, 82% { transform: translateY(4px) scale(1.05, .86); } 76%, 88% { transform: translateY(-1px); } }
+@keyframes scurry { 0%, 100% { transform: rotate(-6deg); } 25%, 75% { transform: translateY(-5px); } 50% { transform: rotate(6deg); } }
+@keyframes fan { from { transform: scaleX(1.05); } to { transform: scaleX(.72); } }
+@keyframes blink { 0%, 90%, 100% { transform: none; } 95% { transform: scaleY(.1); } }
+@keyframes arm-l { from { transform: rotate(-4deg); } to { transform: rotate(38deg); } }
+@keyframes arm-r { from { transform: rotate(4deg); } to { transform: rotate(-38deg); } }
+@keyframes penguin { 0%, 100% { transform: rotate(-12deg); } 25%, 75% { transform: translateY(-3px); } 50% { transform: rotate(12deg); } }
+@keyframes robot { 0% { transform: rotate(-5deg); } 25% { transform: translateY(-3px); } 50% { transform: rotate(5deg); } 75% { transform: translateY(-3px); } }
+@keyframes stride { from { transform: rotate(30deg); } to { transform: rotate(-30deg); } }
+@keyframes trot { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
+@keyframes stomp { 0%, 100% { transform: scale(1.03, .95); } 50% { transform: translateY(-3px) scale(.99, 1.02); } }
+@keyframes lumber { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes gallop { 0%, 100% { transform: rotate(5deg); } 50% { transform: translateY(-10px) rotate(-7deg); } }
+@keyframes tumble { from { transform: translateY(-2px) rotate(0deg) scale(.84); } to { transform: translateY(-2px) rotate(360deg) scale(.84); } }
+@keyframes leap { 0%, 100% { transform: scale(1.1, .78); } 18% { transform: translateY(-6px) scale(.9, 1.12); } 45% { transform: translateY(-28px) scale(.96, 1.05); } 75% { transform: translateY(-4px); } }
 @keyframes twinkle { 50% { transform: scale(.5) rotate(40deg); } }
 @keyframes bob { 50% { transform: scaleY(1.025); } }
 @keyframes strike { 40% { transform: translateX(60px) rotate(8deg); } }
