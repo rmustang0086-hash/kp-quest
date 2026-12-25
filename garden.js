@@ -163,14 +163,15 @@
       walkers.push({ ...p, x: at.x, y: at.y, goal: at, path: [], job: null, look: "happy", state: "rest", until: rand(0, 2.5), speed: rand(30, 46), flip: Math.random() < 0.5 });
     }
     scroller.innerHTML = `<div class="world" style="width:${WIDTH}px;height:${H}px">${ground(H)}
-      ${TREES.map(([x, v, k]) => `<div class="tree" style="left:${x}px;top:${y(v)}px;z-index:${Math.round(y(v))}">${tree(k)}</div>`).join("")}
+      ${TREES.map(([x, v, k]) => `<div class="tree" style="left:${x}px;top:${y(v)}px;z-index:${Math.round(y(v))};transform:scale(${Math.min(1, H / 520).toFixed(2)})">${tree(k)}</div>`).join("")}
       ${extras.map(([x, v, w, h, , art]) => `<div class="prop" style="left:${x - w / 2}px;top:${y(v) - h * 0.95}px;width:${w}px;height:${h}px;z-index:${Math.round(y(v))}">${art}</div>`).join("")}
-      ${walkers.map((w, i) => `<button class="walker ${w.nick === myNick ? "mine" : ""}" data-walker="${i}" aria-label="ดูชุดของ ${esc(w.nick)}"><span class="turn"><span class="body">${KP.avatar(w.outfit, "body")}</span></span><i class="spark" aria-hidden="true">✦</i><span class="bubble" aria-hidden="true" hidden></span><span class="tag">${esc(w.nick)}</span></button>`).join("")}
+      ${walkers.map((w, i) => `<button class="walker ${w.nick === myNick ? "mine" : ""}" data-walker="${i}" aria-label="ดูชุดของ ${esc(w.nick)}"><span class="turn"><span class="body">${KP.avatar(w.outfit, "body")}</span></span><i class="spark" aria-hidden="true">✦</i><span class="bubble" aria-hidden="true" hidden></span><span class="sticker" aria-hidden="true" hidden></span><span class="tag">${esc(w.nick)}</span></button>`).join("")}
       ${Object.entries(FLYERS).map(([k, art]) => `<i class="flyer" data-kind="${k}" hidden>${art}</i>`).join("")}</div>`;
     scroller.querySelectorAll(".walker").forEach((el, i) => {
       walkers[i].el = el;
       walkers[i].body = el.querySelector(".body");
       walkers[i].bubble = el.querySelector(".bubble");
+      walkers[i].sticker = el.querySelector(".sticker");
     });
 
     function dress(w, face, gear) {
@@ -348,11 +349,36 @@
     }
     requestAnimationFrame(frameStep);
 
+    // ---------- สติกเกอร์ ----------
+    let picked = null;
+    function stick(w, id, from) {
+      w.sticker.innerHTML = (from ? `<small>จาก ${esc(from)}</small>` : "") + KP.STICKERS[id].art;
+      // คนที่ยืนชิดขอบบนให้สติกเกอร์เลื่อนลงมา จะได้ไม่หลุดกรอบ
+      w.sticker.style.marginBottom = -Math.max(0, 178 - w.y) + "px";
+      w.sticker.hidden = false;
+      clearTimeout(w.stickerTimer);
+      w.stickerTimer = setTimeout(() => (w.sticker.hidden = true), 4500);
+    }
+    function sticker({ from, to, sticker: id }) {
+      if (!Object.prototype.hasOwnProperty.call(KP.STICKERS, id)) return;
+      const a = walkers.find((w) => w.nick === from), b = to && walkers.find((w) => w.nick === to);
+      if (!b) return a && stick(a, id);
+      if (!a || calm) return stick(b, id, from);
+      const fly = document.createElement("i");
+      fly.className = "sticker-fly";
+      fly.innerHTML = KP.STICKERS[id].art;
+      scroller.firstElementChild.append(fly);
+      const at = (x, y0, s) => `translate(${x}px, ${y0}px) scale(${s})`;
+      fly.animate([{ transform: at(a.x, a.y - 120, 0.4) }, { transform: at((a.x + b.x) / 2, Math.max(40, Math.min(a.y, b.y) - 210), 1.2) }, { transform: at(b.x, b.y - 130, 0.9) }], { duration: 900, easing: "ease-in-out" })
+        .onfinish = () => { fly.remove(); stick(b, id, from); };
+    }
+
     // ---------- การ์ดโชว์ชุด ----------
     return {
       show(i) {
         const w = walkers[i], items = worn(w.outfit);
         track(w);
+        picked = w.nick === myNick ? null : w.nick;
         // คนที่เล่นอยู่ปล่อยให้เล่นต่อ ส่วนคนที่เดินอยู่ให้หยุดโพส
         if (!w.job) {
           w.path = [];
@@ -364,7 +390,12 @@
           <button class="card-close" data-do="closeCard" aria-label="ปิด">×</button>`;
         card.hidden = false;
       },
-      close() { card.hidden = true; },
+      close() {
+        card.hidden = true;
+        picked = null;
+      },
+      picked: () => picked,
+      sticker,
       scene: { scroller, walkers },
       findMe() {
         const w = walkers.find((v) => v.nick === myNick);

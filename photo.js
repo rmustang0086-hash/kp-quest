@@ -60,8 +60,8 @@
     layers.push({ z: -1, img: toPicture(ground, wide, H, zoom), draw(ctx, img) { ctx.drawImage(img, 0, 0, wide, H); } });
     for (const el of scroller.querySelectorAll(".tree, .prop, .flyer:not([hidden])")) {
       const css = getComputedStyle(el), w = el.offsetWidth, h = el.offsetHeight, x = el.offsetLeft, y = el.offsetTop;
-      const m = new DOMMatrix(css.transform === "none" ? "" : css.transform);
-      layers.push({ z: Number(css.zIndex) || 0, img: toPicture(el.querySelector("svg"), w, h, zoom), draw(ctx, img) { ctx.translate(x, y); applyCss(ctx, { transform: m.toString(), transformOrigin: `${w / 2}px ${h / 2}px` }); ctx.drawImage(img, 0, 0, w, h); } });
+      const m = new DOMMatrix(css.transform === "none" ? "" : css.transform), origin = css.transformOrigin;
+      layers.push({ z: Number(css.zIndex) || 0, img: toPicture(el.querySelector("svg"), w, h, zoom), draw(ctx, img) { ctx.translate(x, y); applyCss(ctx, { transform: m.toString(), transformOrigin: origin }); ctx.drawImage(img, 0, 0, w, h); } });
     }
     for (const w of walkers) {
       if (w.x < left - 90 || w.x > left + W + 90) continue;
@@ -69,11 +69,13 @@
       const at = new DOMMatrix(getComputedStyle(w.el).transform), body = copyCss(w.body), flip = w.flip, posing = w.state === "pose";
       const gearEl = w.body.querySelector(".gear"), bubble = w.el.querySelector(".bubble");
       const gear = gearEl && { css: copyCss(gearEl), x: gearEl.offsetLeft, y: gearEl.offsetTop, w: gearEl.offsetWidth, h: gearEl.offsetHeight };
+      const stuck = w.el.querySelector(".sticker:not([hidden]) svg"), giver = stuck && stuck.parentElement.querySelector("small");
+      const mark = stuck && { x: stuck.parentElement.offsetLeft - 50, y: stuck.parentElement.offsetTop + stuck.parentElement.offsetHeight - 106, from: giver ? giver.textContent : "" };
       const said = bubble.hidden ? "" : bubble.textContent, name = w.nick, mine = w.el.classList.contains("mine");
-      const img = Promise.all([toPicture(w.body.querySelector("svg"), 100, 111, zoom * 1.1), gear ? toPicture(gearEl.querySelector("svg"), gear.w, gear.h, zoom * 1.1) : null]);
+      const img = Promise.all([toPicture(w.body.querySelector("svg"), 100, 111, zoom * 1.1), gear ? toPicture(gearEl.querySelector("svg"), gear.w, gear.h, zoom * 1.1) : null, stuck ? toPicture(stuck, 62, 64, zoom * 1.1) : null]);
       layers.push({
         z: Math.round(w.y), img,
-        draw(ctx, [person, tool], names) {
+        draw(ctx, [person, tool, sticky], names) {
           ctx.translate(at.e, at.f);
           ctx.scale(at.a, at.a);
           ctx.save();
@@ -100,6 +102,10 @@
           }
           if (names) pill(ctx, name, 0, 5, 21, 13, mine ? "#ffd95a" : "#fffbf0e6");
           if (said) pill(ctx, said, 0, -134, 26, 13, "#fff", true);
+          if (mark) {
+            ctx.drawImage(sticky, -31, mark.y - 64, 62, 64);
+            if (names && mark.from) pill(ctx, mark.from, 0, mark.y - 84, 20, 12, "#fffbf0e6");
+          }
         }
       });
     }

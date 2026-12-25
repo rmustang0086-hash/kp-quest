@@ -13,6 +13,7 @@
     bad_login: "ชื่อหรือ PIN ไม่ถูกต้อง", locked: "ใส่ PIN ผิดหลายครั้ง ลองใหม่ในอีก 10 นาที",
     network: "ต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง", server: "ฐานข้อมูลยังไม่พร้อม ลองใหม่อีกครั้ง",
     no_coins: "เหรียญยังไม่พอ", already_played: "รอบนี้ส่งคะแนนไปแล้ว", round_closed: "รอบนี้ปิดแล้ว รอเล่นรอบถัดไป",
+    slow_down: "ส่งสติกเกอร์เร็วไป พักแป๊บนึง", bad_sticker: "ส่งสติกเกอร์นี้ไม่ได้",
     no_player: "กรุณาเข้าสู่ระบบอีกครั้ง", bad_answers: "เกมมีเวอร์ชันใหม่ กรุณารีเฟรชหน้าเว็บ"
   };
   const message = (r) => ERRORS[r.error] || "เกิดข้อผิดพลาด ลองใหม่อีกครั้ง";
@@ -308,7 +309,46 @@
         <button class="btn sky" data-do="savePhoto">บันทึกรูป</button>
         <p class="hint center">ถ้ากดบันทึกแล้วไม่ได้รูป ให้แตะรูปค้างไว้</p>
         <button class="link" data-do="closePhoto">ปิด</button></dialog>
-      <p class="hint center">แตะใครก็ได้เพื่อดูชุด เลื่อนซ้ายขวาเพื่อเดินดูรอบสวน</p></main>${nav()}`;
+      <p class="sticker-to center" id="sticker-to" aria-live="polite">${stickerTo(null)}</p>
+      <div class="sticker-bar" role="group" aria-label="สติกเกอร์">${Object.entries(KP.STICKERS).map(([id, s]) => `<button data-sticker="${id}" aria-label="ส่งสติกเกอร์ ${s.name}">${s.art}</button>`).join("")}</div></main>${nav()}`;
+  }
+  const stickerTo = (nick) => (nick ? `ส่งสติกเกอร์ให้ <b>${esc(nick)}</b>` : "ส่งให้ทุกคน หรือแตะเพื่อนก่อนเพื่อส่งให้คนเดียว");
+  function showTarget() {
+    const box = document.getElementById("sticker-to");
+    if (box) box.innerHTML = stickerTo(garden && garden.picked());
+  }
+  let stickerAt = 0;
+  async function sendSticker(id) {
+    if (!garden) return;
+    if (Date.now() - stickerAt < 2000) return toast(ERRORS.slow_down);
+    stickerAt = Date.now();
+    const to = garden.picked();
+    garden.close();
+    showTarget();
+    garden.sticker({ from: me.nick, to, sticker: id });
+    const r = await api.sendSticker(to, id);
+    if (!r.ok) toast(message(r));
+  }
+  // ถามฐานข้อมูลเป็นระยะเฉพาะตอนเปิดสวนอยู่
+  async function watchStickers(g) {
+    const key = "kp_sticker_seen_" + me.nick, mine = me.nick;
+    while (garden === g && screen === "garden") {
+      if (!document.hidden) {
+        const r = await api.stickers(store.get(key, 0));
+        if (garden !== g || screen !== "garden") return;
+        if (r.ok && r.rows.length) {
+          store.set(key, r.rows[r.rows.length - 1].id);
+          const toMe = [...new Set(r.rows.filter((s) => s.to === mine).map((s) => s.from))];
+          if (toMe.length) toast(`${toMe.slice(0, 3).join(", ")}${toMe.length > 3 ? " และเพื่อนๆ" : ""} ส่งสติกเกอร์ให้คุณ`);
+          for (const s of r.rows) {
+            if (garden !== g || screen !== "garden") return;
+            g.sticker(s);
+            await new Promise((ok) => setTimeout(ok, 1300));
+          }
+        }
+      }
+      await new Promise((ok) => setTimeout(ok, 5000));
+    }
   }
   async function loadGarden() {
     garden = null;
@@ -323,6 +363,7 @@
     const others = r.rows.filter((p) => p.nick !== me.nick);
     garden = KP.garden.mount(frame, [...others, { nick: me.nick, outfit: me.outfit }], me.nick);
     frame.querySelector(".find-me").hidden = frame.querySelector(".snap").hidden = false;
+    watchStickers(garden);
   }
 
   // ---------- แสดงผลและเหตุการณ์ ----------
@@ -360,7 +401,7 @@
     leave() { go("home"); },
     music() { KP.music.toggle(); },
     findMe() { garden.findMe(); },
-    closeCard() { garden.close(); },
+    closeCard() { garden.close(); showTarget(); },
     async snap() {
       if (busy) return;
       busy = true;
@@ -397,7 +438,8 @@
     else if (d.slot) { slotTab = d.slot; trying = null; render(true); }
     else if (d.item) { const it = KP.item(d.item); trying = me.outfit[it.slot] === it.id ? null : it; render(true); }
     else if (d.period) loadBoard(d.period);
-    else if (d.walker) garden.show(Number(d.walker));
+    else if (d.walker) { garden.show(Number(d.walker)); showTarget(); }
+    else if (d.sticker) sendSticker(d.sticker);
   });
   // ฉากสวนสร้างตามความสูงจอ จึงต้องสร้างใหม่เมื่อหมุนจอ
   let resizeTimer;

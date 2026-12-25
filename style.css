@@ -161,13 +161,13 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
 .empty { text-align: center; justify-items: center; }
 
 .garden { padding-bottom: calc(84px + env(safe-area-inset-bottom)); gap: 8px; }
-.garden-frame { position: relative; height: clamp(340px, calc(100vh - 200px), 580px); height: clamp(340px, calc(100svh - 200px), 580px); border: 3px solid var(--ink); border-radius: 22px; overflow: hidden; box-shadow: 0 5px 0 var(--ink); background: #93dc88; }
+.garden-frame { position: relative; height: clamp(300px, calc(100vh - 262px), 580px); height: clamp(300px, calc(100svh - 262px), 580px); border: 3px solid var(--ink); border-radius: 22px; overflow: hidden; box-shadow: 0 5px 0 var(--ink); background: #93dc88; }
 .garden-view { height: 100%; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
 .garden-view::-webkit-scrollbar { display: none; }
 .garden-wait { height: 100%; padding: 20px; display: grid; place-content: center; gap: 12px; text-align: center; font: 500 1.05rem var(--game); }
 .world { position: relative; overflow: hidden; isolation: isolate; }
 .ground { position: absolute; inset: 0; width: auto; height: auto; }
-.tree { position: absolute; width: 124px; height: 150px; margin: -142px 0 0 -62px; pointer-events: none; }
+.tree { position: absolute; width: 124px; height: 150px; margin: -142px 0 0 -62px; transform-origin: 62px 142px; pointer-events: none; }
 .walker { position: absolute; left: 0; top: 0; width: 100px; height: 111px; margin: -106px 0 0 -50px; padding: 0; border: 0; background: none; transform-origin: 50% 95.5%; will-change: transform; }
 .walker .turn, .walker .body { display: block; height: 100%; }
 .walker.flip .turn { transform: scaleX(-1); }
@@ -194,6 +194,16 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
 .sitting .leg-a, .sitting .leg-b { transform: scaleY(.62); transform-origin: 0 174px; }
 .silly-flip .body, .silly-spin .body { transform-origin: 50% 54%; }
 .silly-flip .body { transform: rotate(180deg); }
+.sticker { position: absolute; z-index: 1; bottom: calc(100% - 6px); left: 50%; width: 62px; transform: translateX(-50%); }
+.sticker[hidden] { display: none; }
+.sticker svg { height: 64px; }
+.sticker small { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding: 0 8px; border-radius: 99px; background: #fffbf0e6; font: 500 .75rem/1.6 var(--game); white-space: nowrap; }
+.sticker-fly { position: absolute; z-index: 2000; left: -31px; top: -32px; width: 62px; height: 64px; pointer-events: none; }
+.sticker-to { font-size: .92rem; font-weight: 600; margin-top: 4px; }
+.sticker-bar { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.sticker-bar::-webkit-scrollbar { display: none; }
+.sticker-bar button { flex: 1 0 62px; height: 58px; padding: 2px; border: 0; border-radius: 14px; background: none; }
+.sticker-bar button:active { transform: scale(.88); }
 .snap { position: absolute; z-index: 1; bottom: 10px; left: 10px; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 4px 14px; border: 3px solid var(--ink); border-radius: 99px; background: #ff9db1; font-weight: 500; }
 .snap[hidden], .find-me[hidden] { display: none; }
 .snap svg { width: 26px; height: 22px; }
@@ -228,6 +238,7 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
   .silly-dance .body { animation: dance .8s ease-in-out infinite; }
   .silly-dance .leg-a { animation: lift .4s ease-in-out infinite; }
   .silly-jelly .body { animation: jelly .6s ease-in-out infinite; }
+  .sticker svg { animation: stick .5s cubic-bezier(.2, 1.8, .4, 1); }
   .bulb { animation: glow 1.6s ease-in-out infinite; }
   .walking .body { animation: waddle .56s ease-in-out infinite; }
   .walking .leg-a { animation: lift .56s ease-in-out infinite; }
@@ -245,6 +256,7 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
 @keyframes headstand { 0%, 100% { transform: rotate(172deg); } 50% { transform: rotate(188deg); } }
 @keyframes dance { 0%, 100% { transform: translateX(-12px) rotate(-12deg); } 50% { transform: translateX(12px) rotate(12deg); } }
 @keyframes jelly { 0%, 100% { transform: scale(1.18, .8); } 50% { transform: scale(.84, 1.15); } }
+@keyframes stick { from { transform: scale(.2) rotate(-25deg); } }
 @keyframes snow { to { transform: translateY(160px); } }
 @keyframes glow { 50% { opacity: .45; } }
 @keyframes waddle { 25% { transform: translateY(-3px) rotate(-3deg); } 50% { transform: none; } 75% { transform: translateY(-3px) rotate(3deg); } }

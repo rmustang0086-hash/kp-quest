@@ -56,6 +56,8 @@
     buy: (item) => rpc("kp_buy", { p_token: token(), p_item: item }),
     wear: (item) => rpc("kp_wear", { p_token: token(), p_item: item }),
     board: (period) => rpc("kp_board", { p_period: period }),
+    sendSticker: (to, id) => rpc("kp_sticker_send", { p_token: token(), p_to: to, p_sticker: id }),
+    stickers: (after) => rpc("kp_sticker_feed", { p_token: token(), p_after: after }),
     logout: () => store.del(TOKEN)
   };
 
@@ -116,6 +118,8 @@
         rows: rows.length ? [{ nick: p.nick, outfit: p.outfit, score: sum(rows.map((r) => r.score)), correct: sum(rows.map((r) => r.correct)) }] : []
       };
     },
+    sendSticker: async () => ({ ok: true }),
+    stickers: async () => ({ ok: true, rows: [] }),
     logout: () => store.del(LOCAL)
   };
 
