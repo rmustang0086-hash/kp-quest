@@ -225,6 +225,18 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
 .photo .names input { width: 24px; height: 24px; min-height: 0; accent-color: var(--ink); }
 .photo [hidden] { display: none; }
 
+/* สัตว์เลี้ยงที่มีท่าของตัวเอง: มังกรลอยอยู่เสมอ กระต่ายหันข้างแล้วกระโดดเมื่อเดิน */
+.pet .pet-fly { transform: translate(-4px, -24px); }
+.pet-wing-a { transform-origin: 153px 188px; }
+.pet-wing-b { transform-origin: 179px 188px; }
+.pet-run { display: none; }
+.walking .pet-run { display: inline; }
+.walking .pet-sit { display: none; }
+.pet-hop { transform-origin: 162px 206px; }
+.pet-hind { transform-origin: 147px 197px; }
+.pet-fore { transform-origin: 170px 200px; }
+.pet-ears { transform-origin: 183px 168px; }
+
 /* ธีมคริสต์มาส: คลาส xmas ใส่โดย avatar.js ตามวันที่ */
 .prop { position: absolute; pointer-events: none; }
 .xmas { --snow: radial-gradient(circle at 20% 15%, #fff 2.5px, transparent 3.5px), radial-gradient(circle at 70% 35%, #fff 3.5px, transparent 4.5px), radial-gradient(circle at 42% 62%, #fff 2px, transparent 3px), radial-gradient(circle at 88% 82%, #fff 3px, transparent 4px), radial-gradient(circle at 10% 90%, #fff 3px, transparent 4px); }
@@ -256,6 +268,15 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
   .walking .leg-a { animation: lift .56s ease-in-out infinite; }
   .walking .leg-b { animation: lift .56s -.28s ease-in-out infinite; }
   .walking .pet { animation: lift .4s ease-in-out infinite; }
+  .walking .pet.p_dragon, .walking .pet.p_rabbit { animation: none; }
+  .pet .pet-fly { animation: fly 1.8s ease-in-out infinite; }
+  .pet .pet-wing-a { animation: flap-a .36s ease-in-out infinite alternate; }
+  .pet .pet-wing-b { animation: flap-b .36s ease-in-out infinite alternate; }
+  .walking .pet-wing-a, .walking .pet-wing-b { animation-duration: .22s; }
+  .walking .pet-hop { animation: bunny .66s linear infinite; }
+  .walking .pet-hind { animation: bunny-hind .66s ease-in-out infinite; }
+  .walking .pet-fore { animation: bunny-fore .66s ease-in-out infinite; }
+  .walking .pet-ears { animation: bunny-ears .66s ease-in-out infinite; }
   .posing .body { animation: hop .6s ease-out 2; }
   .posing .spark { animation: twinkle .7s ease-in-out infinite; }
   .home .stage svg + svg, .hero svg { animation: bob 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
@@ -274,6 +295,13 @@ th { background: #dff3ff; font-weight: 500; font-size: .9rem; }
 @keyframes waddle { 25% { transform: translateY(-3px) rotate(-3deg); } 50% { transform: none; } 75% { transform: translateY(-3px) rotate(3deg); } }
 @keyframes lift { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-9px); } }
 @keyframes hop { 40% { transform: translateY(-16px) scaleY(1.04); } 80% { transform: scaleY(.95); } }
+@keyframes fly { 0%, 100% { transform: translate(-4px, -20px); } 50% { transform: translate(-4px, -31px); } }
+@keyframes flap-a { from { transform: rotate(10deg); } to { transform: rotate(-58deg); } }
+@keyframes flap-b { from { transform: rotate(-10deg); } to { transform: rotate(58deg); } }
+@keyframes bunny { 0%, 100% { transform: scale(1.06, .86); } 14% { transform: translate(-2px, -4px) rotate(-14deg) scale(1.02, 1); } 42% { transform: translate(2px, -22px) rotate(-3deg) scale(1.1, .95); } 70% { transform: translate(3px, -7px) rotate(12deg); } 84% { transform: rotate(3deg) scale(1, .96); } }
+@keyframes bunny-hind { 0%, 84%, 100% { transform: none; } 25%, 45% { transform: rotate(48deg); } 70% { transform: rotate(-14deg); } }
+@keyframes bunny-fore { 0%, 84%, 100% { transform: none; } 30% { transform: rotate(-34deg); } 60% { transform: rotate(18deg); } }
+@keyframes bunny-ears { 0%, 100% { transform: rotate(6deg); } 30% { transform: rotate(-18deg); } 72% { transform: rotate(16deg); } }
 @keyframes twinkle { 50% { transform: scale(.5) rotate(40deg); } }
 @keyframes bob { 50% { transform: scaleY(1.025); } }
 @keyframes strike { 40% { transform: translateX(60px) rotate(8deg); } }

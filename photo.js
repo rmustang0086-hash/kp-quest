@@ -3,6 +3,7 @@
   const KP = window.KP;
   const INK = "#4a3560";
   const SIZE = 1080, EDGE = 40, FOOT = 150;
+  const MOVING = '.leg-a, .leg-b, [class^="pet"]';
 
   function loadImage(src) {
     return new Promise((ok, no) => {
@@ -17,9 +18,10 @@
     const copy = svg.cloneNode(true);
     copy.setAttribute("width", Math.ceil(w * zoom));
     copy.setAttribute("height", Math.ceil(h * zoom));
-    const parts = svg.querySelectorAll(".leg-a, .leg-b, .pet");
-    copy.querySelectorAll(".leg-a, .leg-b, .pet").forEach((g, i) => {
+    const parts = svg.querySelectorAll(MOVING);
+    copy.querySelectorAll(MOVING).forEach((g, i) => {
       const css = getComputedStyle(parts[i]);
+      if (css.display === "none") return g.remove();
       if (css.transform === "none") return;
       const m = new DOMMatrix(css.transform), [ox, oy] = css.transformOrigin.split(" ").map(parseFloat);
       g.setAttribute("transform", `translate(${ox} ${oy}) matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f}) translate(${-ox} ${-oy})`);

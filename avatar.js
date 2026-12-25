@@ -128,6 +128,8 @@
   const eyes = (x, y, gap = 9) => circ(x - gap, y, 2.8, INK, false) + circ(x + gap, y, 2.8, INK, false);
   const smile = (x, y) => line(`M${x - 4} ${y}Q${x} ${y + 4} ${x + 4} ${y}`, INK, 2);
   const beast = (fill, ears, extra) => oval(166, 194, 17, 13, fill) + ears + oval(166, 172, 21, 18, fill) + extra + eyes(166, 171) + smile(166, 177);
+  // ชิ้นที่ขยับได้ ชื่อคลาสต้องขึ้นต้นด้วย pet เพราะ photo.js ใช้หาท่าทางตอนถ่ายรูป
+  const part = (name, body) => `<g class="pet-${name}">${body}</g>`;
   const PET = {
     p_none: "",
     p_chick: circ(166, 186, 19, "#ffe15c") + eyes(166, 182, 7) + path("M161 187L171 187L166 193Z", "#ff9a3c", 'stroke-width="2"') + line("M160 205L160 209", "#ff9a3c") + line("M172 205L172 209", "#ff9a3c") + line("M166 167L168 160", INK),
@@ -135,8 +137,10 @@
     p_cat: beast("#ffb35c", path("M148 164L147 146L161 156Z", "#ffb35c") + path("M184 164L185 146L171 156Z", "#ffb35c"), line("M166 156L166 162", "#d97a24")),
     p_shiba: beast("#e39a55", path("M149 163L150 147L162 156Z", "#e39a55") + path("M183 163L182 147L170 156Z", "#e39a55"), oval(166, 179, 11, 8, "#fff5e6", false) + circ(166, 175, 2.5, INK, false)),
     p_tiger: beast("#ffa53d", circ(150, 157, 7, "#ffa53d") + circ(182, 157, 7, "#ffa53d"), line("M160 156L160 161") + line("M166 155L166 162") + line("M172 156L172 161") + oval(166, 180, 9, 6, "#fff", false)),
-    p_dragon: path("M150 186L132 172L138 192Z", "#ffd95a") + path("M182 186L198 172L194 192Z", "#ffd95a") + beast("#6fd6c0", path("M153 158L150 144L162 154Z", "#ffd95a") + path("M179 158L182 144L170 154Z", "#ffd95a"), oval(166, 180, 10, 6, "#d9fff6", false)),
-    p_rabbit: beast("#fff", path("M158 160C146 150 148 140 155 141C162 143 165 151 164 158Z", "#fff") + path("M174 160C186 150 184 140 177 141C170 143 167 151 168 158Z", "#fff"), circ(153, 177, 3.5, "#ffb3c4", false) + circ(179, 177, 3.5, "#ffb3c4", false)),
+    p_dragon: oval(166, 208, 15, 4, "#4a356030", false) + part("fly", part("wing-a", path("M153 188L137 167Q136 176 131 181Q138 183 140 192Q147 187 153 188Z", "#ffd95a")) + part("wing-b", path("M179 188L192 167Q193 176 195 181Q190 183 189 192Q185 187 179 188Z", "#ffd95a")) + path("M174 200Q188 206 190 194L185 194L194 184L198 196L194 195Q194 212 172 207Z", "#6fd6c0") + oval(158, 206, 5, 4, "#6fd6c0") + oval(172, 206, 5, 4, "#6fd6c0") + beast("#6fd6c0", path("M153 158L150 144L162 154Z", "#ffd95a") + path("M179 158L182 144L170 154Z", "#ffd95a"), oval(166, 180, 10, 6, "#d9fff6", false))),
+    p_rabbit: part("sit", beast("#fff", path("M158 160C146 150 148 140 155 141C162 143 165 151 164 158Z", "#fff") + path("M174 160C186 150 184 140 177 141C170 143 167 151 168 158Z", "#fff"), circ(153, 177, 3.5, "#ffb3c4", false) + circ(179, 177, 3.5, "#ffb3c4", false))) +
+      part("run", oval(164, 208, 18, 4, "#4a356030", false) + part("hop", circ(138, 187, 6, "#fff") + part("fore", oval(175, 203, 9, 4.5, "#fff")) + oval(159, 192, 20, 13, "#fff") + part("hind", oval(150, 204, 11, 4.5, "#fff") + circ(147, 195, 9.5, "#fff") + oval(150, 200, 7, 4, "#fff", false)) +
+        part("ears", path("M178 168C168 164 154 152 158 146C165 143 177 155 183 166Z", "#fff") + path("M182 167C176 158 170 144 177 141C184 141 189 156 189 167Z", "#fff") + line("M179 148Q183 155 184 161", "#ffb3c4", 3)) + circ(181, 178, 13, "#fff") + circ(185, 175, 2.8, INK, false) + circ(194, 179, 2.4, "#ff8fae", false) + circ(180, 182, 3.2, "#ffb3c4", false) + line("M187 184Q190 185 192 183", INK, 2))),
     p_ghost: path("M146 205V180C146 158 186 158 186 180V205L179 199L172 205L166 199L160 205L153 199Z", "#f1ecff") + eyes(166, 180) + smile(166, 186) + circ(152, 187, 3.5, "#ffb3c4", false) + circ(180, 187, 3.5, "#ffb3c4", false),
     p_penguin: line("M147 184L140 194", INK, 7) + line("M185 184L192 194", INK, 7) + oval(158, 207, 7, 3.5, "#ff9a3c") + oval(174, 207, 7, 3.5, "#ff9a3c") + oval(166, 183, 21, 24, "#46507a") + oval(166, 190, 14, 15, "#fff", false) + oval(159, 176, 8, 8, "#fff", false) + oval(173, 176, 8, 8, "#fff", false) + eyes(166, 176, 7) + path("M161 181L171 181L166 187Z", "#ff9a3c", 'stroke-width="2"'),
     p_fox: path("M178 200Q204 198 198 172Q184 176 180 190Z", "#ff8a4c") + beast("#ff8a4c", path("M148 165L146 143L163 156Z", "#ff8a4c") + path("M184 165L186 143L169 156Z", "#ff8a4c"), oval(166, 181, 13, 7, "#fff5e6", false) + circ(166, 176, 2.5, INK, false)),
@@ -175,11 +179,11 @@
   const known = (map, id, fallback) => (Object.prototype.hasOwnProperty.call(map, id) ? map[id] : map[fallback]);
   function parts(outfit, face) {
     const o = { ...START_OUTFIT, ...(outfit || {}) };
-    const hair = known(HAIR, o.hair, "h_short");
+    const hair = known(HAIR, o.hair, "h_short"), pet = known(PET, o.pet, "") === undefined ? "p_none" : o.pet;
     return oval(100, 206, 42, 7, "#4a356030", false) + hair[0] + known(CLOTH, o.cloth, "c_tee") +
       circ(50, 100, 9, SKIN) + circ(150, 100, 9, SKIN) + oval(100, 90, 52, 46, SKIN) +
       oval(67, 113, 8, 5, "#ffb0b0", false) + oval(133, 113, 8, 5, "#ffb0b0", false) +
-      (FACES[face] || FACES.happy) + hair[1] + (COVER.includes(o.hat) ? "" : hair[2] || "") + known(HAT, o.hat, "t_none") + `<g class="pet">${known(PET, o.pet, "p_none")}</g>`;
+      (FACES[face] || FACES.happy) + hair[1] + (COVER.includes(o.hat) ? "" : hair[2] || "") + known(HAT, o.hat, "t_none") + `<g class="pet ${pet}">${PET[pet]}</g>`;
   }
   // mode: full = มีฉากหลัง, body = ตัวละครอย่างเดียว, head = เฉพาะหัวสำหรับกระดานอันดับ
   function avatar(outfit, mode = "full", face = "happy") {
@@ -187,7 +191,7 @@
     const bg = known(BG, o.bg, "b_sky");
     const body = `<svg viewBox="0 -6 200 222" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${parts(o, face)}</svg>`;
     if (mode === "body") return body;
-    if (mode === "head") return `<svg viewBox="28 -6 144 144" aria-hidden="true"><g transform="translate(0 -8)">${bg}</g>${parts(o, face)}</svg>`;
+    if (mode === "head") return `<svg viewBox="28 -6 144 144" aria-hidden="true"><g transform="translate(0 -8)">${bg}</g>${parts({ ...o, pet: "p_none" }, face)}</svg>`;
     // ฉากขยายเต็มกรอบ ส่วนตัวละครต้องเห็นครบทั้งตัวเสมอ
     return `<div class="layers"><svg viewBox="0 20 200 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${bg}</svg>${body}</div>`;
   }
