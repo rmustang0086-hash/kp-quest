@@ -46,6 +46,13 @@ main > * { min-width: 0; }
 .who, .money { display: flex; align-items: center; gap: 8px; background: var(--cream); border: 3px solid var(--ink); border-radius: 99px; padding: 3px 14px 3px 4px; min-width: 0; }
 .who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .money { padding-left: 10px; font-variant-numeric: tabular-nums; flex: none; }
+.top-right { display: flex; align-items: center; gap: 8px; flex: none; }
+.music { flex: none; width: 44px; height: 44px; padding: 6px; border: 3px solid var(--ink); border-radius: 50%; background: var(--butter); }
+.music .off { display: none; }
+.music[aria-pressed="false"] { background: var(--cream); }
+.music[aria-pressed="false"] .off { display: inline; }
+.login { position: relative; }
+.login .music { position: absolute; z-index: 2; top: 64px; right: 26px; }
 .face { flex: none; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; border: 2px solid var(--ink); }
 .nav {
   position: fixed; z-index: 4; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;

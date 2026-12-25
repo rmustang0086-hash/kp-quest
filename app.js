@@ -41,14 +41,14 @@
   // ---------- ส่วนประกอบร่วม ----------
   const topbar = () => `<header class="top">
     <div class="who"><span class="face">${KP.avatar(me.outfit, "head")}</span><b>${esc(me.nick)}</b></div>
-    <div class="money" aria-label="เหรียญ ${num(me.coins)}">${coin}<b>${num(me.coins)}</b></div></header>`;
+    <div class="top-right">${KP.music.button()}<div class="money" aria-label="เหรียญ ${num(me.coins)}">${coin}<b>${num(me.coins)}</b></div></div></header>`;
   const nav = () => `<nav class="nav">${[["home", "หน้าหลัก"], ["shop", "แต่งตัว"], ["garden", "สวน"], ["board", "อันดับ"]]
     .map(([k, t]) => `<button data-go="${k}" ${screen === k ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`;
 
   // ---------- เข้าเล่น ----------
   function viewLogin() {
     const reg = mode === "register";
-    return `<main class="login">
+    return `<main class="login">${KP.music.button()}
       <div class="scene">${KP.avatar({ hair: "h_twin", cloth: "c_hanbok", hat: "t_none", pet: "p_tiger", bg: "b_palace" }, "full", "joy")}</div>
       <h1><span>ก.พ.</span> เควสต์</h1>
       <p class="lead">แข่งทำข้อสอบภาค ก วันละ 3 รอบ เก็บคะแนนไปแต่งตัว</p>
@@ -132,7 +132,7 @@
     return `<main class="quiz">
       <header class="quiz-top"><button class="leave" data-do="leave" aria-label="พักแล้วกลับหน้าหลัก">‹</button>
         <div class="steps" role="img" aria-label="ข้อ ${i + 1} จาก ${KP.ROUND_SIZE}">${quiz.questions.map((_, k) => `<i class="${k < quiz.correct.length ? (quiz.correct[k] ? "ok" : "no") : k === i ? "now" : ""}"></i>`).join("")}</div>
-        <b class="points">${num(total(points))}</b></header>
+        <b class="points">${num(total(points))}</b>${KP.music.button()}</header>
       <section class="arena ${answered ? (right ? "win" : "lose") : ""}">
         <div class="hp"><span>ลุงข้อสอบ</span><div><i style="width:${100 - (hits * 100) / KP.ROUND_SIZE}%"></i></div></div>
         <div class="hero">${KP.avatar({ ...me.outfit, pet: "p_none" }, "body", answered ? (right ? "joy" : "sad") : "happy")}</div>
@@ -334,6 +334,7 @@
   let shownRound = "";
   function render(stay) {
     app.innerHTML = VIEWS[screen]();
+    KP.music.hush(screen === "quiz");
     shownRound = KP.roundAt(Date.now()).id;
     if (!stay) window.scrollTo(0, 0);
   }
@@ -357,6 +358,7 @@
     mode() { mode = mode === "register" ? "login" : "register"; render(); },
     play: startRound, practice: startPractice, next,
     leave() { go("home"); },
+    music() { KP.music.toggle(); },
     findMe() { garden.findMe(); },
     closeCard() { garden.close(); },
     async snap() {
@@ -396,6 +398,16 @@
     else if (d.item) { const it = KP.item(d.item); trying = me.outfit[it.slot] === it.id ? null : it; render(true); }
     else if (d.period) loadBoard(d.period);
     else if (d.walker) garden.show(Number(d.walker));
+  });
+  // ฉากสวนสร้างตามความสูงจอ จึงต้องสร้างใหม่เมื่อหมุนจอ
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (screen !== "garden" || !garden || document.querySelector(".photo").open) return;
+      const view = garden.scene.scroller;
+      if (view.clientHeight !== view.firstElementChild.clientHeight) go("garden");
+    }, 300);
   });
   app.addEventListener("change", (e) => { if (e.target.name === "names") KP.photo.redraw(e.target.closest("dialog")); });
   app.addEventListener("submit", async (e) => {
